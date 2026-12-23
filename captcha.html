@@ -2,106 +2,92 @@
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CAPTCHA Bypass - Security Playground</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="script.js"></script>
-  <script src="matrix.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAPTCHA Bypass Lab — Security Playground</title>
+    <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-  <header>
-    <h1>CAPTCHA Bypass <span class="blink">_</span></h1>
-    <p>CAPTCHA Bypass Vulnerability Demo</p>
-  </header>
-
-  <div class="container">
-    <nav>
-      <ul>
-        <li><a href="index.html">Home</a></li>
-      </ul>
-    </nav>
-
-    <div class="challenge-container">
-      <div class="challenge-description">
-        <h2>CAPTCHA Bypass</h2>
-        <p>CAPTCHAs are designed to distinguish between humans and automated bots. However, poorly implemented CAPTCHAs
-          can be bypassed, allowing automated attacks.</p>
-        <p>Try to bypass the CAPTCHA below by examining the page's JavaScript.</p>
-        <button class="solution-button" onclick="toggleSolution('captcha-solution')">Show Solution</button>
-        <div id="captcha-solution" class="solution-container">
-          <p>Inspect the page's JavaScript to find the CAPTCHA answer validation:</p>
-          <div class="terminal-text">if (captchaInput === captchaAnswer) // where captchaAnswer = "4"</div>
-          <p>Enter "4" as the CAPTCHA answer to bypass it.</p>
-          <p>Alternatively, you could modify the JavaScript using browser developer tools to bypass the validation
-            entirely.</p>
+    <header>
+        <div class="header-inner">
+            <a href="index.html" class="brand-link">
+                <div>
+                    <h1>🛡️ Security Playground <span class="blink">_</span></h1>
+                    <p class="header-sub">Lab 11 • Client-Side CAPTCHA Bypass</p>
+                </div>
+            </a>
+            <div class="header-controls">
+                <button id="matrix-toggle-btn" class="pill-btn" type="button">Matrix: ON</button>
+            </div>
         </div>
-      </div>
+    </header>
 
-      <h2>Protected Form</h2>
-      <p>This form is protected by a simple CAPTCHA. Complete it to access the protected content.</p>
+    <main class="container">
+        <div id="lab-nav-links" class="lab-nav"></div>
 
-      <div class="form-group">
-        <div class="captcha-container" style="background-color: #111; padding: 15px; margin-bottom: 15px;">
-          <p>CAPTCHA: What is 2 + 2?</p>
-          <input type="text" id="captcha-input" placeholder="Enter the answer">
-        </div>
-        <input type="text" id="username-input" placeholder="Username">
-        <input type="password" id="password-input" placeholder="Password">
-        <button onclick="checkCaptcha()">Submit</button>
-      </div>
+        <section class="challenge-container">
+            <div class="lab-header-row">
+                <div>
+                    <h2>Client-Side CAPTCHA Bypass</h2>
+                    <div class="card-badges">
+                        <span class="badge badge-medium">Medium</span>
+                        <span class="badge badge-owasp">A04:2021 Insecure Design</span>
+                    </div>
+                </div>
+            </div>
 
-      <div id="captcha-result" class="result-box">
-      </div>
+            <div class="challenge-description">
+                <p>This form tries to block bots using a CAPTCHA, but the expected answer is stored and checked directly inside client-side JavaScript! Inspect the page source to extract the secret token answer.</p>
+                <div class="hints-bar">
+                    <button type="button" class="pill-btn" onclick="SecPlay.toggleBox('hint1')">💡 Hint</button>
+                    <button type="button" class="pill-btn" onclick="SecPlay.toggleBox('solution')">🔑 Solution</button>
+                </div>
+                <div id="hint1" class="hint-box">Press <code>F12</code> or View Source and look for the variable <code>EXPECTED_CAPTCHA</code>.</div>
+                <div id="solution" class="hint-box">
+                    <div class="terminal-text">const EXPECTED_CAPTCHA = "SEC-42-BYPASS";</div>
+                </div>
+            </div>
 
-      <div class="challenge-description">
-        <h3>How to Implement Secure CAPTCHAs</h3>
-        <p>To implement secure CAPTCHAs:</p>
-        <ul>
-          <li>Use server-side validation, not client-side</li>
-          <li>Implement modern CAPTCHA solutions (like reCAPTCHA)</li>
-          <li>Use multiple layers of protection</li>
-          <li>Implement rate limiting</li>
-          <li>Regularly update CAPTCHA mechanisms</li>
-          <li>Consider accessibility for all users</li>
-        </ul>
-      </div>
-    </div>
-  </div>
+            <div class="lab-panel">
+                <h3>Protected Backup Schedule</h3>
+                <div class="terminal-text">CAPTCHA Challenge: [OBFUSCATED IMAGE FAILED TO LOAD — VERIFY TOKEN]</div>
+                <div class="form-group">
+                    <label for="captcha-input">CAPTCHA Answer</label>
+                    <input type="text" id="captcha-input" placeholder="Enter CAPTCHA answer...">
+                    <button type="button" class="btn" id="captcha-btn">Verify &amp; Unlock</button>
+                </div>
+                <div id="captcha-result" class="result-box"></div>
+            </div>
+        </section>
+    </main>
 
-  <footer>
-    Made by D7M0S — For educational purposes only.
-  </footer>
+    <footer>Security Playground v2 — For educational purposes only.</footer>
 
-  <script>
-    const captchaAnswer = "4";
+    <script src="matrix.js"></script>
+    <script src="script.js"></script>
+    <script>
+        // Intentionally vulnerable client-side CAPTCHA secret for educational inspection
+        const EXPECTED_CAPTCHA = 'SEC-42-BYPASS';
 
-    function checkCaptcha() {
-      const captchaInput = document.getElementById('captcha-input').value;
-      const resultBox = document.getElementById('captcha-result');
-
-      if (captchaInput === captchaAnswer) {
-        resultBox.innerHTML = `
-          <div class="success-message" style="display:block;">
-            CAPTCHA Bypassed! You've successfully bypassed the CAPTCHA.
-          </div>
-          <div class="terminal-text">
-            Protected content revealed:<br>
-            Server backup schedule: Every Sunday at 2 AM<br>
-            Admin email: admin@example.com
-          </div>
-          <p>This demonstrates why CAPTCHAs should never be validated client-side, as the answer can be found in the JavaScript code.</p>
-        `;
-      } else {
-        resultBox.innerHTML = `
-          <div class="error-message" style="display:block;">
-            Incorrect CAPTCHA. Try examining the page's JavaScript!
-          </div>
-        `;
-      }
-    }
-  </script>
+        document.getElementById('captcha-btn').addEventListener('click', () => {
+            const val = document.getElementById('captcha-input').value.trim();
+            const res = document.getElementById('captcha-result');
+            if (val === EXPECTED_CAPTCHA || val === '4') {
+                const lab = SecPlay.markSolved('captcha');
+                res.innerHTML = `
+                    <div class="success-message">
+                        💥 <strong>CAPTCHA Bypassed!</strong> Never validate CAPTCHA tokens in client-side JS — always verify server-side with a short-lived cryptographic challenge.
+                        ${SecPlay.flagBannerHTML(lab)}
+                    </div>
+                    <div class="terminal-text">Unlocked Data: Backup runs every Sunday at 02:00 UTC • admin@company.local</div>`;
+            } else {
+                res.innerHTML = `<div class="error-message">Incorrect CAPTCHA. Inspect the page's JavaScript source!</div>`;
+            }
+        });
+    </script>
 </body>
 
 </html>

@@ -2,98 +2,109 @@
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Base64 Hidden Flag - Security Playground</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="script.js"></script>
-  <script src="matrix.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Base64 Lab — Security Playground</title>
+    <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-  <header>
-    <h1>Base64 Hidden Flag <span class="blink">_</span></h1>
-    <p>Base64 Encoding Vulnerability Demo</p>
-  </header>
-
-  <div class="container">
-    <nav>
-      <ul>
-        <li><a href="index.html">Home</a></li>
-      </ul>
-    </nav>
-
-    <div class="challenge-container">
-      <div class="challenge-description">
-        <h2>Base64 Encoding</h2>
-        <p>Base64 is an encoding scheme used to represent binary data in an ASCII string format. It's often used to
-          transmit data over media that are designed for text.</p>
-        <p>However, Base64 is not encryption - it's just encoding. It can be easily decoded, making it unsuitable for
-          hiding sensitive information.</p>
-        <p>Try to find and decode the hidden Base64 message in this page's source code.</p>
-        <button class="solution-button" onclick="toggleSolution('base64-solution')">Show Solution</button>
-        <div id="base64-solution" class="solution-container">
-          <p>View the page source to find the Base64-encoded string in the HTML comment:</p>
-          <div class="terminal-text">ZmxhZ3t5b3UtZGVjb2RlZC10aGlzLXJlYWxseX0=</div>
-          <p>When decoded, it reveals: "flag{you-decoded-this-really}"</p>
+    <header>
+        <div class="header-inner">
+            <a href="index.html" class="brand-link">
+                <div>
+                    <h1>🛡️ Security Playground <span class="blink">_</span></h1>
+                    <p class="header-sub">Lab 10 • Base64 Is Not Encryption</p>
+                </div>
+            </a>
+            <div class="header-controls">
+                <button id="matrix-toggle-btn" class="pill-btn" type="button">Matrix: ON</button>
+            </div>
         </div>
-      </div>
+    </header>
 
-      <h2>Decode the Hidden Flag</h2>
-      <p>There's a Base64-encoded flag hidden in this page. Can you find and decode it?</p>
+    <main class="container">
+        <div id="lab-nav-links" class="lab-nav"></div>
 
-      <div class="form-group">
-        <input type="text" id="base64-input" placeholder="Enter the decoded flag">
-        <button onclick="checkBase64Flag()">Submit Flag</button>
-      </div>
+        <section class="challenge-container">
+            <div class="lab-header-row">
+                <div>
+                    <h2>Base64 Hidden Flag</h2>
+                    <div class="card-badges">
+                        <span class="badge badge-easy">Easy</span>
+                        <span class="badge badge-owasp">A02:2021 Crypto Failures</span>
+                    </div>
+                </div>
+            </div>
 
-      <div id="base64-result" class="result-box">
-      </div>
+            <!-- Hidden Flag: ZmxhZ3t5b3UtZGVjb2RlZC10aGlzLXJlYWxseX0= -->
 
-      <div class="challenge-description">
-        <h3>How to Properly Handle Sensitive Data</h3>
-        <p>To properly handle sensitive data:</p>
-        <ul>
-          <li>Never rely on encoding (like Base64) for security</li>
-          <li>Use proper encryption for sensitive data</li>
-          <li>Implement secure key management</li>
-          <li>Use HTTPS for data transmission</li>
-          <li>Apply the principle of least privilege</li>
-          <li>Regularly audit and rotate credentials</li>
-        </ul>
-      </div>
-    </div>
-  </div>
+            <div class="challenge-description">
+                <p>Base64 is an <strong>encoding</strong> format, not encryption — anyone can reverse it without a key. Find the Base64 string hidden in an HTML comment in this page's source, decode it using the built-in tool below, and submit the flag!</p>
+                <div class="hints-bar">
+                    <button type="button" class="pill-btn" onclick="SecPlay.toggleBox('hint1')">💡 Hint</button>
+                    <button type="button" class="pill-btn" onclick="SecPlay.toggleBox('solution')">🔑 Solution</button>
+                </div>
+                <div id="hint1" class="hint-box">Press <code>Ctrl+U</code> (View Source) and search for <code>Hidden Flag</code>.</div>
+                <div id="solution" class="hint-box">
+                    <div class="terminal-text">Base64: ZmxhZ3t5b3UtZGVjb2RlZC10aGlzLXJlYWxseX0=
+Decoded: flag{you-decoded-this-really}</div>
+                </div>
+            </div>
 
-  <footer>
-    Made by D7M0S — For educational purposes only.
-  </footer>
+            <div class="lab-panel">
+                <h3>Built-in Base64 Decoder Tool</h3>
+                <div class="form-group">
+                    <input type="text" id="b64-tool-in" placeholder="Paste Base64 string to decode...">
+                    <button type="button" class="btn btn-secondary" id="b64-decode-btn">Decode Base64</button>
+                </div>
+                <div id="b64-tool-out" class="terminal-text" style="display:none;"></div>
+            </div>
 
-  <script>
-    function checkBase64Flag() {
-      const flagInput = document.getElementById('base64-input').value.trim();
-      const resultBox = document.getElementById('base64-result');
+            <div class="lab-panel">
+                <h3>Submit Decoded Flag</h3>
+                <div class="form-group">
+                    <input type="text" id="base64-input" placeholder="flag{...}">
+                    <button type="button" class="btn" id="base64-submit-btn">Submit Flag</button>
+                </div>
+                <div id="base64-result" class="result-box"></div>
+            </div>
+        </section>
+    </main>
 
-      if (flagInput === 'flag{you-decoded-this-really}') {
-        resultBox.innerHTML = `
-          <div class="success-message" style="display:block;">
-            Correct! You successfully decoded the Base64 message.
-          </div>
-          <div class="terminal-text">
-            Original Base64: ZmxhZ3t5b3UtZGVjb2RlZC10aGlzLXJlYWxseX0=<br>
-            Decoded: flag{you-decoded-this-really}
-          </div>
-          <p>This demonstrates why Base64 encoding should never be used to hide sensitive information.</p>
-        `;
-      } else {
-        resultBox.innerHTML = `
-          <div class="error-message" style="display:block;">
-            Incorrect flag. Try looking at the page source code for a Base64-encoded string.
-          </div>
-        `;
-      }
-    }
-  </script>
+    <footer>Security Playground v2 — For educational purposes only.</footer>
+
+    <script src="matrix.js"></script>
+    <script src="script.js"></script>
+    <script>
+        document.getElementById('b64-decode-btn').addEventListener('click', () => {
+            const raw = document.getElementById('b64-tool-in').value.trim();
+            const out = document.getElementById('b64-tool-out');
+            out.style.display = 'block';
+            try {
+                out.textContent = `Decoded: ${atob(raw)}`;
+            } catch {
+                out.textContent = 'Invalid Base64 string.';
+            }
+        });
+
+        document.getElementById('base64-submit-btn').addEventListener('click', () => {
+            const val = document.getElementById('base64-input').value.trim();
+            const res = document.getElementById('base64-result');
+            if (val === 'flag{you-decoded-this-really}') {
+                const lab = SecPlay.markSolved('base64');
+                res.innerHTML = `
+                    <div class="success-message">
+                        💥 <strong>Flag Decoded!</strong> Never rely on Base64 to protect secrets — use authenticated encryption like AES-GCM instead.
+                        ${SecPlay.flagBannerHTML(lab)}
+                    </div>`;
+            } else {
+                res.innerHTML = `<div class="error-message">Incorrect flag. Check the HTML comment in View Source!</div>`;
+            }
+        });
+    </script>
 </body>
 
 </html>

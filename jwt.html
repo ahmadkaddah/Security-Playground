@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JWT Tampering Lab — Security Playground</title>
+    <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header>
+        <div class="header-inner">
+            <a href="index.html" class="brand-link">
+                <div>
+                    <h1>🛡️ Security Playground <span class="blink">_</span></h1>
+                    <p class="header-sub">Lab 12 • JWT Token Tampering (NEW)</p>
+                </div>
+            </a>
+            <div class="header-controls">
+                <button id="matrix-toggle-btn" class="pill-btn" type="button">Matrix: ON</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div id="lab-nav-links" class="lab-nav"></div>
+
+        <section class="challenge-container">
+            <div class="lab-header-row">
+                <div>
+                    <h2>JWT Token Tampering</h2>
+                    <div class="card-badges">
+                        <span class="badge badge-hard">Hard</span>
+                        <span class="badge badge-owasp">A07:2021 Auth Failures</span>
+                        <span class="badge badge-new">NEW</span>
+                    </div>
+                </div>
+                <div class="mode-switch-box">
+                    <button type="button" id="mode-vuln" class="mode-btn active-vuln">🔓 Vulnerable (No Sig Check)</button>
+                    <button type="button" id="mode-safe" class="mode-btn">🛡️ Patched (HS256 Verify)</button>
+                </div>
+            </div>
+
+            <div class="challenge-description">
+                <p>JSON Web Tokens (JWT) have 3 Base64URL parts: <code>header.payload.signature</code>. If a server decodes the payload without verifying the cryptographic signature (or allows <code>"alg": "none"</code>), an attacker can simply edit the payload JSON to escalate privileges from <code>user</code> to <code>admin</code>!</p>
+                <div class="hints-bar">
+                    <button type="button" class="pill-btn" onclick="SecPlay.toggleBox('hint1')">💡 Hint</button>
+                    <button type="button" class="pill-btn" onclick="SecPlay.toggleBox('solution')">🔑 Solution</button>
+                </div>
+                <div id="hint1" class="hint-box">Click <strong>Inspect Token</strong>, change <code>"role": "user"</code> to <code>"role": "admin"</code> in the JSON editor, click <strong>Re-Encode Token</strong>, then click <strong>Send to /api/admin</strong>.</div>
+                <div id="solution" class="hint-box">
+                    <p>Tampered payload JSON:</p>
+                    <div class="terminal-text">{"user":"guest","role":"admin"}</div>
+                </div>
+            </div>
+
+            <div class="lab-panel">
+                <h3>Your Session JWT</h3>
+                <textarea id="jwt-token" rows="3"></textarea>
+                <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-bottom:1rem;">
+                    <button type="button" class="btn btn-secondary" id="jwt-decode-btn">Inspect Payload</button>
+                    <button type="button" class="btn" id="jwt-send-btn">Send to /api/admin</button>
+                </div>
+
+                <div id="jwt-editor-wrap" style="display:none;">
+                    <label for="jwt-payload-json">Decoded Payload JSON (Editable):</label>
+                    <textarea id="jwt-payload-json" rows="3"></textarea>
+                    <button type="button" class="btn btn-secondary" id="jwt-encode-btn">Re-Encode Tampered JWT</button>
+                </div>
+
+                <div id="jwt-result" class="result-box"></div>
+            </div>
+
+            <div class="code-diff">
+                <div class="code-pane vuln">
+                    <div class="code-pane-head">❌ Vulnerable (Decode Only)</div>
+                    <pre>// Decodes payload without verifying signature!
+const payload = jwt.decode(token);
+if (payload.role === 'admin') allowAccess();</pre>
+                </div>
+                <div class="code-pane safe">
+                    <div class="code-pane-head">✅ Patched (Strict Signature &amp; Alg Check)</div>
+                    <pre>// Verifies signature with secret &amp; pinned algorithm
+const payload = jwt.verify(token, process.env.JWT_SECRET, {
+  algorithms: ['HS256']
+});</pre>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>Security Playground v2 — For educational purposes only.</footer>
+
+    <script src="matrix.js"></script>
+    <script src="script.js"></script>
+    <script>
+        let patchedMode = false;
+        const b64uEncode = str => btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        const b64uDecode = str => atob(str.replace(/-/g, '+').replace(/_/g, '/'));
+
+        const ORIG_HEADER = b64uEncode(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
+        const ORIG_PAYLOAD = b64uEncode(JSON.stringify({ user: 'guest', role: 'user' }));
+        const ORIG_SIG = 'dummysig_valid_only_for_guest_user';
+        const INITIAL_JWT = `${ORIG_HEADER}.${ORIG_PAYLOAD}.${ORIG_SIG}`;
+
+        const tokenEl = document.getElementById('jwt-token');
+        const payloadEl = document.getElementById('jwt-payload-json');
+        const editorWrap = document.getElementById('jwt-editor-wrap');
+        const resEl = document.getElementById('jwt-result');
+        tokenEl.value = INITIAL_JWT;
+
+        document.getElementById('mode-vuln').onclick = () => {
+            patchedMode = false;
+            document.getElementById('mode-vuln').className = 'mode-btn active-vuln';
+            document.getElementById('mode-safe').className = 'mode-btn';
+        };
+        document.getElementById('mode-safe').onclick = () => {
+            patchedMode = true;
+            document.getElementById('mode-safe').className = 'mode-btn active-safe';
+            document.getElementById('mode-vuln').className = 'mode-btn';
+        };
+
+        document.getElementById('jwt-decode-btn').addEventListener('click', () => {
+            try {
+                const parts = tokenEl.value.trim().split('.');
+                payloadEl.value = b64uDecode(parts[1]);
+                editorWrap.style.display = 'block';
+            } catch {
+                resEl.innerHTML = `<div class="error-message">Invalid JWT format.</div>`;
+            }
+        });
+
+        document.getElementById('jwt-encode-btn').addEventListener('click', () => {
+            try {
+                const obj = JSON.parse(payloadEl.value);
+                const newHeader = b64uEncode(JSON.stringify({ alg: 'none', typ: 'JWT' }));
+                const newPayload = b64uEncode(JSON.stringify(obj));
+                tokenEl.value = `${newHeader}.${newPayload}.`;
+                SecPlay.showToast('Tampered JWT encoded!');
+            } catch {
+                resEl.innerHTML = `<div class="error-message">Invalid JSON in payload editor.</div>`;
+            }
+        });
+
+        document.getElementById('jwt-send-btn').addEventListener('click', () => {
+            try {
+                const parts = tokenEl.value.trim().split('.');
+                if (parts.length < 2) throw new Error();
+                const payload = JSON.parse(b64uDecode(parts[1]));
+
+                if (patchedMode) {
+                    if (tokenEl.value.trim() !== INITIAL_JWT) {
+                        resEl.innerHTML = `<div class="info-message">🛡️ <strong>401 Unauthorized (Patched Signature Check)!</strong> Signature mismatch or disallowed <code>alg: none</code> detected. Tampered token rejected.</div>`;
+                        return;
+                    }
+                }
+
+                if (payload.role === 'admin') {
+                    const lab = SecPlay.markSolved('jwt');
+                    resEl.innerHTML = `
+                        <div class="success-message">
+                            💥 <strong>Privilege Escalation via JWT Tampering!</strong> Server trusted unverified JWT claims and granted <code>admin</code> access!
+                            ${SecPlay.flagBannerHTML(lab)}
+                        </div>`;
+                } else {
+                    resEl.innerHTML = `<div class="error-message">403 Forbidden: Current JWT role is <code>${SecPlay.escapeHTML(payload.role || 'none')}</code>. Admin role required!</div>`;
+                }
+            } catch {
+                resEl.innerHTML = `<div class="error-message">Malformed JWT token.</div>`;
+            }
+        });
+    </script>
+</body>
+
+</html>

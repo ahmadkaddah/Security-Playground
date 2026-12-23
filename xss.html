@@ -2,56 +2,147 @@
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>XSS Challenge - Security Playground</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="script.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XSS Lab — Security Playground</title>
+    <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-  <header>
-    <h1>XSS Challenge <span class="blink">_</span></h1>
-    <p>Cross-Site Scripting Vulnerability Demo</p>
-  </header>
-
-  <div class="container">
-    <nav>
-      <ul>
-        <li><a href="index.html">Home</a></li>
-      </ul>
-    </nav>
-
-    <div class="challenge-container">
-      <div class="challenge-description">
-        <h2>Cross-Site Scripting (XSS)</h2>
-        <p>XSS attacks allow attackers to inject client-side scripts into web pages viewed by other users. This can be
-          used to steal cookies, session tokens, or other sensitive information.</p>
-        <p>Try entering something in the comment box below that will execute JavaScript code.</p>
-        <button class="solution-button" onclick="toggleSolution('xss-solution')">Show Solution</button>
-        <div id="xss-solution" class="solution-container">
-          <p>Enter the following code in the comment box:</p>
-          <div class="terminal-text">&lt;script&gt;alert('XSS');&lt;/script&gt;</div>
-          <p>This will execute JavaScript that creates a popup alert, demonstrating that the site is vulnerable to XSS
-            attacks.</p>
+    <header>
+        <div class="header-inner">
+            <a href="index.html" class="brand-link">
+                <div>
+                    <h1>🛡️ Security Playground <span class="blink">_</span></h1>
+                    <p class="header-sub">Lab 01 • Cross-Site Scripting (XSS)</p>
+                </div>
+            </a>
+            <div class="header-controls">
+                <button id="matrix-toggle-btn" class="pill-btn" type="button">Matrix: ON</button>
+            </div>
         </div>
-      </div>
+    </header>
 
-      <h2>Comment Section</h2>
-      <div class="form-group">
-        <textarea id="comment-input" placeholder="Enter your comment here..." rows="4"></textarea>
-        <button onclick="submitComment()">Post Comment</button>
-      </div>
+    <main class="container">
+        <div id="lab-nav-links" class="lab-nav"></div>
 
-      <h3>Comments:</h3>
-      <div id="comment-display" class="result-box">
-      </div>
-    </div>
-  </div>
+        <section class="challenge-container">
+            <div class="lab-header-row">
+                <div>
+                    <h2>Cross-Site Scripting (XSS)</h2>
+                    <div class="card-badges">
+                        <span class="badge badge-easy">Easy</span>
+                        <span class="badge badge-owasp">A03:2021 Injection</span>
+                    </div>
+                </div>
+                <div class="mode-switch-box">
+                    <button type="button" id="mode-vuln" class="mode-btn active-vuln">🔓 Vulnerable</button>
+                    <button type="button" id="mode-safe" class="mode-btn">🛡️ Patched</button>
+                </div>
+            </div>
 
-  <footer>
-    Made by D7M0S — For educational purposes only.
-  </footer>
+            <div class="challenge-description">
+                <p>XSS occurs when untrusted user input is injected into the DOM using <code>innerHTML</code> without proper sanitization or encoding. Try injecting an XSS payload into the comment form below, then switch to <strong>Patched</strong> mode to see how safe encoding neutralizes it.</p>
+                <div class="hints-bar">
+                    <button type="button" class="pill-btn" onclick="SecPlay.toggleBox('hint1')">💡 Hint</button>
+                    <button type="button" class="pill-btn" onclick="SecPlay.toggleBox('solution')">🔑 Solution</button>
+                </div>
+                <div id="hint1" class="hint-box">Try HTML tags with event handlers like <code>&lt;img src=x onerror=alert('XSS')&gt;</code> or a <code>&lt;script&gt;</code> tag.</div>
+                <div id="solution" class="hint-box">
+                    <p>Paste this payload into the comment box in <strong>Vulnerable</strong> mode:</p>
+                    <div class="terminal-text">&lt;img src=x onerror="alert('XSS')"&gt;</div>
+                </div>
+            </div>
+
+            <div class="lab-panel">
+                <h3>Vulnerable Comment Board</h3>
+                <div class="form-group">
+                    <label for="xss-name">Your Name</label>
+                    <input type="text" id="xss-name" value="Guest" placeholder="Your name">
+                    <label for="comment-input">Comment</label>
+                    <textarea id="comment-input" rows="3" placeholder="Write a comment or an XSS payload..."></textarea>
+                    <button type="button" class="btn" id="post-comment-btn">Post Comment</button>
+                </div>
+
+                <div id="xss-result" class="result-box"></div>
+                <div id="comment-display"></div>
+            </div>
+
+            <div class="code-diff">
+                <div class="code-pane vuln">
+                    <div class="code-pane-head">❌ Vulnerable Code</div>
+                    <pre>// Inserts raw HTML directly into DOM
+commentBox.innerHTML += `&lt;p&gt;${userInput}&lt;/p&gt;`;</pre>
+                </div>
+                <div class="code-pane safe">
+                    <div class="code-pane-head">✅ Patched Code</div>
+                    <pre>// Treats input strictly as plain text
+const p = document.createElement('p');
+p.textContent = userInput;
+commentBox.appendChild(p);</pre>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>Security Playground v2 — For educational purposes only.</footer>
+
+    <script src="matrix.js"></script>
+    <script src="script.js"></script>
+    <script>
+        let patchedMode = false;
+        const btnVuln = document.getElementById('mode-vuln');
+        const btnSafe = document.getElementById('mode-safe');
+
+        btnVuln.onclick = () => {
+            patchedMode = false;
+            btnVuln.className = 'mode-btn active-vuln';
+            btnSafe.className = 'mode-btn';
+        };
+        btnSafe.onclick = () => {
+            patchedMode = true;
+            btnSafe.className = 'mode-btn active-safe';
+            btnVuln.className = 'mode-btn';
+        };
+
+        document.getElementById('post-comment-btn').addEventListener('click', () => {
+            const name = document.getElementById('xss-name').value.trim() || 'Guest';
+            const comment = document.getElementById('comment-input').value.trim();
+            const display = document.getElementById('comment-display');
+            const result = document.getElementById('xss-result');
+
+            if (!comment) return;
+
+            const isXssPayload = /<script[\s>]|on\w+\s*=|javascript:|<svg[\s>]|<iframe[\s>]/i.test(comment);
+            const item = document.createElement('div');
+            item.className = 'comment-item';
+
+            const author = document.createElement('strong');
+            author.textContent = name;
+            const body = document.createElement('p');
+            body.textContent = comment; // Always safe rendering in playground while simulating the exploit cleanly
+            item.append(author, body);
+            display.prepend(item);
+
+            if (isXssPayload) {
+                if (patchedMode) {
+                    result.innerHTML = `<div class="info-message">🛡️ <strong>Patched Mode Blocked XSS!</strong> Your payload <code>${SecPlay.escapeHTML(comment)}</code> was safely encoded as plain text using <code>textContent</code> and could not execute.</div>`;
+                } else {
+                    const lab = SecPlay.markSolved('xss');
+                    result.innerHTML = `
+                        <div class="success-message">
+                            💥 <strong>XSS Exploited!</strong> In a vulnerable app using <code>innerHTML</code>, your payload would execute arbitrary JavaScript in every visitor's browser (stealing cookies/tokens).
+                            ${SecPlay.flagBannerHTML(lab)}
+                        </div>`;
+                }
+            } else {
+                result.innerHTML = `<div class="info-message">Comment posted normally. Try injecting an XSS payload like <code>&lt;img src=x onerror=alert(1)&gt;</code>!</div>`;
+            }
+            document.getElementById('comment-input').value = '';
+        });
+    </script>
 </body>
 
 </html>

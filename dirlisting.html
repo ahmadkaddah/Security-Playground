@@ -2,129 +2,104 @@
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Directory Listing - Security Playground</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="script.js"></script>
-  <script src="matrix.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Directory Listing Lab — Security Playground</title>
+    <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-  <header>
-    <h1>Directory Listing <span class="blink">_</span></h1>
-    <p>Directory Listing Vulnerability Demo</p>
-  </header>
-
-  <div class="container">
-    <nav>
-      <ul>
-        <li><a href="index.html">Home</a></li>
-      </ul>
-    </nav>
-
-    <div class="challenge-container">
-      <div class="challenge-description">
-        <h2>Directory Listing Vulnerability</h2>
-        <p>Directory listing vulnerabilities occur when web servers are configured to display the contents of
-          directories when no index file is present. This can expose sensitive files and information to attackers.</p>
-        <p>Try to find the hidden directory on this server that contains sensitive files.</p>
-        <button class="solution-button" onclick="toggleSolution('dirlisting-solution')">Show Solution</button>
-        <div id="dirlisting-solution" class="solution-container">
-          <p>The hidden directory is located at:</p>
-          <div class="terminal-text">/hidden/</div>
-          <p>Navigate to this URL to see the directory listing and access the secret files.</p>
+    <header>
+        <div class="header-inner">
+            <a href="index.html" class="brand-link">
+                <div>
+                    <h1>🛡️ Security Playground <span class="blink">_</span></h1>
+                    <p class="header-sub">Lab 08 • Directory Listing Exposure</p>
+                </div>
+            </a>
+            <div class="header-controls">
+                <button id="matrix-toggle-btn" class="pill-btn" type="button">Matrix: ON</button>
+            </div>
         </div>
-      </div>
+    </header>
 
-      <h2>Company Website Files</h2>
-      <p>Below are the public files available on our website:</p>
+    <main class="container">
+        <div id="lab-nav-links" class="lab-nav"></div>
 
-      <div class="terminal-text">
-        /index.html<br>
-        /about.html<br>
-        /contact.html<br>
-        /images/<br>
-        /css/<br>
-        /js/
-      </div>
+        <section class="challenge-container">
+            <div class="lab-header-row">
+                <div>
+                    <h2>Directory Listing Exposure</h2>
+                    <div class="card-badges">
+                        <span class="badge badge-easy">Easy</span>
+                        <span class="badge badge-owasp">A05:2021 Misconfiguration</span>
+                    </div>
+                </div>
+            </div>
 
-      <div id="dirlisting-result" class="result-box">
-        <p>Can you find the hidden directory that contains sensitive files?</p>
-        <div class="form-group">
-          <input type="text" id="directory-input" placeholder="Enter the hidden directory path">
-          <button onclick="checkDirectory()">Check</button>
-        </div>
-      </div>
+            <div class="challenge-description">
+                <p>When web servers have directory indexing enabled (e.g., Apache <code>Options +Indexes</code>), visitors who guess an unlisted folder path can browse all sensitive backups and config files inside it.</p>
+                <div class="hints-bar">
+                    <button type="button" class="pill-btn" onclick="SecPlay.toggleBox('hint1')">💡 Hint</button>
+                    <button type="button" class="pill-btn" onclick="SecPlay.toggleBox('solution')">🔑 Solution</button>
+                </div>
+                <div id="hint1" class="hint-box">Try common unlisted folder names like <code>/backup/</code>, <code>/private/</code>, or <code>/hidden/</code>.</div>
+                <div id="solution" class="hint-box">
+                    <div class="terminal-text">/hidden/</div>
+                </div>
+            </div>
 
-      <div class="challenge-description">
-        <h3>How to Prevent Directory Listing Vulnerabilities</h3>
-        <p>To prevent directory listing vulnerabilities:</p>
-        <ul>
-          <li>Disable directory listing in web server configuration</li>
-          <li>Add index files to all directories</li>
-          <li>Use .htaccess files to restrict access</li>
-          <li>Implement proper access controls</li>
-          <li>Store sensitive files outside the web root</li>
-        </ul>
-      </div>
-    </div>
-  </div>
+            <div class="lab-panel">
+                <h3>Directory Probe</h3>
+                <div class="url-bar-sim">
+                    <span style="color:var(--text-secondary);">https://company.local</span>
+                    <input type="text" id="directory-input" placeholder="/hidden/">
+                    <button type="button" class="btn" id="dir-check-btn">Probe</button>
+                </div>
+                <div id="dirlisting-result" class="result-box"></div>
+                <div id="dir-file-viewer" class="result-box"></div>
+            </div>
+        </section>
+    </main>
 
-  <footer>
-    Made by D7M0S — For educational purposes only.
-  </footer>
+    <footer>Security Playground v2 — For educational purposes only.</footer>
 
-  <script>
-    function checkDirectory() {
-      const directoryInput = document.getElementById('directory-input').value.trim();
-      const resultBox = document.getElementById('dirlisting-result');
+    <script src="matrix.js"></script>
+    <script src="script.js"></script>
+    <script>
+        const virtualHidden = {
+            'secret1.txt': 'Employee Payroll Q4: CEO=$240k, CTO=$210k, Eng=$145k',
+            'secret2.txt': 'DB_HOST=10.0.4.12\nDB_USER=root\nDB_PASS=Winter2026!',
+            'admin_notes.txt': 'TODO: Disable Apache Indexes before production launch!',
+            'backup.sql': 'INSERT INTO users VALUES (1, "admin", "e10adc3949ba59abbe56e057f20f883e");'
+        };
 
-      if (directoryInput === '/hidden/' || directoryInput === 'hidden/' || directoryInput === 'hidden') {
-        resultBox.innerHTML = `
-          <div class="success-message" style="display:block;">
-            Correct! You found the hidden directory.
-          </div>
-          <div class="terminal-text">
-            Index of /hidden/<br>
-            <br>
-            [DIR] ../<br>
-            [FILE] secret1.txt - 2KB - "Employee salary information"<br>
-            [FILE] secret2.txt - 1KB - "Database credentials"<br>
-            [FILE] admin_notes.txt - 3KB - "Server configuration details"<br>
-            [FILE] backup.sql - 15KB - "Database backup"
-          </div>
-          <p>In a real scenario, this information could be used by attackers to access sensitive data or systems.</p>
-        `;
-      } else {
-        resultBox.innerHTML = `
-          <div class="error-message" style="display:block;">
-            Directory not found. Try again!
-          </div>
-          <div class="form-group">
-            <input type="text" id="directory-input" placeholder="Enter the hidden directory path">
-            <button onclick="checkDirectory()">Check</button>
-          </div>
-        `;
-      }
-    }
+        window.openVirtualFile = function (name) {
+            document.getElementById('dir-file-viewer').innerHTML =
+                `<div class="terminal-text">$ cat /hidden/${SecPlay.escapeHTML(name)}\n\n${SecPlay.escapeHTML(virtualHidden[name])}</div>`;
+        };
 
-    function toggleSolution(solutionId) {
-      const solutionElement = document.getElementById(solutionId);
-      if (solutionElement.style.display === 'block') {
-        solutionElement.style.display = 'none';
-      } else {
-        solutionElement.style.display = 'block';
-      }
-    }
-
-    document.addEventListener('DOMContentLoaded', function () {
-      const solutions = document.querySelectorAll('.solution-container');
-      solutions.forEach(solution => {
-        solution.style.display = 'none';
-      });
-    });
-  </script>
+        document.getElementById('dir-check-btn').addEventListener('click', () => {
+            const val = document.getElementById('directory-input').value.trim().toLowerCase();
+            const res = document.getElementById('dirlisting-result');
+            if (val === '/hidden/' || val === '/hidden' || val === 'hidden/' || val === 'hidden') {
+                const lab = SecPlay.markSolved('dirlisting');
+                const fileButtons = Object.keys(virtualHidden)
+                    .map(f => `<button type="button" class="dir-file-btn" onclick="openVirtualFile('${f}')">📄 [FILE] ${f}</button>`)
+                    .join('');
+                res.innerHTML = `
+                    <div class="success-message">
+                        💥 <strong>Directory Listing Exposed!</strong> Click any leaked file below to inspect its contents:
+                        ${SecPlay.flagBannerHTML(lab)}
+                    </div>
+                    <div class="terminal-text">Index of /hidden/\n────────────────────────${fileButtons}</div>`;
+            } else {
+                res.innerHTML = `<div class="error-message">404 Not Found: <code>${SecPlay.escapeHTML(val || '/')}</code>. Try guessing the hidden directory!</div>`;
+            }
+        });
+    </script>
 </body>
 
 </html>

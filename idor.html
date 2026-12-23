@@ -2,122 +2,150 @@
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>IDOR Challenge - Security Playground</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="script.js"></script>
-  <script src="matrix.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IDOR Lab — Security Playground</title>
+    <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-  <header>
-    <h1>IDOR Challenge <span class="blink">_</span></h1>
-    <p>Insecure Direct Object Reference Vulnerability Demo</p>
-  </header>
-
-  <div class="container">
-    <nav>
-      <ul>
-        <li><a href="index.html">Home</a></li>
-      </ul>
-    </nav>
-
-    <div class="challenge-container">
-      <div class="challenge-description">
-        <h2>Insecure Direct Object Reference (IDOR)</h2>
-        <p>IDOR vulnerabilities occur when an application exposes a reference to an internal implementation object, such
-          as a file, directory, or database key. Attackers can manipulate these references to access unauthorized data.
-        </p>
-        <p>In this challenge, try to access files you shouldn't have permission to view by manipulating the URL
-          parameter.</p>
-        <button class="solution-button" onclick="toggleSolution('idor-solution')">Show Solution</button>
-        <div id="idor-solution" class="solution-container">
-          <p>Change the file parameter in the URL to access different files:</p>
-          <div class="terminal-text">?file=secret1.txt → ?file=admin_notes.txt</div>
-          <p>This demonstrates why applications should always validate user input and check authorization before
-            providing access to resources.</p>
+    <header>
+        <div class="header-inner">
+            <a href="index.html" class="brand-link">
+                <div>
+                    <h1>🛡️ Security Playground <span class="blink">_</span></h1>
+                    <p class="header-sub">Lab 06 • Insecure Direct Object Reference (IDOR)</p>
+                </div>
+            </a>
+            <div class="header-controls">
+                <button id="matrix-toggle-btn" class="pill-btn" type="button">Matrix: ON</button>
+            </div>
         </div>
-      </div>
+    </header>
 
-      <h2>File Download System</h2>
-      <p>You are logged in as a regular user. You can download your own file below:</p>
+    <main class="container">
+        <div id="lab-nav-links" class="lab-nav"></div>
 
-      <div class="form-group">
-        <a href="javascript:downloadFile('secret1.txt')" class="download-link">Download My File (secret1.txt)</a>
-      </div>
+        <section class="challenge-container">
+            <div class="lab-header-row">
+                <div>
+                    <h2>IDOR — Broken Access Control</h2>
+                    <div class="card-badges">
+                        <span class="badge badge-medium">Medium</span>
+                        <span class="badge badge-owasp">A01:2021 Broken Access</span>
+                    </div>
+                </div>
+                <div class="mode-switch-box">
+                    <button type="button" id="mode-vuln" class="mode-btn active-vuln">🔓 Vulnerable</button>
+                    <button type="button" id="mode-safe" class="mode-btn">🛡️ Patched (ACL)</button>
+                </div>
+            </div>
 
-      <div id="idor-result" class="result-box">
-      </div>
+            <div class="challenge-description">
+                <p>You are logged in as regular user <code>guest</code> (authorized to view <code>secret1.txt</code> only). Manipulate the <code>file</code> parameter in the simulated URL bar (or real browser URL) to read another user's private files!</p>
+                <div class="hints-bar">
+                    <button type="button" class="pill-btn" onclick="SecPlay.toggleBox('hint1')">💡 Hint</button>
+                    <button type="button" class="pill-btn" onclick="SecPlay.toggleBox('solution')">🔑 Solution</button>
+                </div>
+                <div id="hint1" class="hint-box">Try requesting <code>admin_notes.txt</code> or <code>user_list.txt</code> instead of <code>secret1.txt</code>.</div>
+                <div id="solution" class="hint-box">
+                    <div class="terminal-text">?file=admin_notes.txt  or  ?file=user_list.txt</div>
+                </div>
+            </div>
 
-      <div class="challenge-description">
-        <h3>How to Prevent IDOR Vulnerabilities</h3>
-        <p>To prevent IDOR vulnerabilities:</p>
-        <ul>
-          <li>Avoid exposing direct references to internal objects</li>
-          <li>Use indirect references that are mapped on the server side</li>
-          <li>Implement proper access control checks for each request</li>
-          <li>Validate that the user has permission to access the requested resource</li>
-          <li>Use session-based or user-specific tokens for resource access</li>
-        </ul>
-      </div>
-    </div>
-  </div>
+            <div class="lab-panel">
+                <h3>File Viewer (Logged in as: <code style="color:var(--cyan);">guest</code>)</h3>
+                <div class="url-bar-sim">
+                    <span style="color:var(--text-secondary);">https://portal.local/download?file=</span>
+                    <input type="text" id="idor-file-input" value="secret1.txt" placeholder="filename...">
+                    <button type="button" class="btn" id="idor-fetch-btn">Fetch</button>
+                </div>
+                <div id="idor-result" class="result-box"></div>
+            </div>
 
-  <footer>
-    Made by D7M0S — For educational purposes only.
-  </footer>
+            <div class="code-diff">
+                <div class="code-pane vuln">
+                    <div class="code-pane-head">❌ No Ownership Verification</div>
+                    <pre>app.get('/download', (req, res) => {
+  res.sendFile('/files/' + req.query.file);
+});</pre>
+                </div>
+                <div class="code-pane safe">
+                    <div class="code-pane-head">✅ Server-Side Authorization Check</div>
+                    <pre>const doc = db.findDocById(req.params.id);
+if (doc.ownerId !== req.session.userId) {
+  return res.status(403).send('Forbidden');
+}</pre>
+                </div>
+            </div>
+        </section>
+    </main>
 
-  <script>
-    const files = {
-      'secret1.txt': {
-        content: 'This is your personal file. Nothing interesting here.',
-        authorized: true
-      },
-      'admin_notes.txt': {
-        content: 'CONFIDENTIAL: Admin password is "supersecretadmin". DO NOT SHARE!',
-        authorized: false
-      },
-      'user_list.txt': {
-        content: 'User database: admin, john, sarah, mike - All with default passwords!',
-        authorized: false
-      }
-    };
+    <footer>Security Playground v2 — For educational purposes only.</footer>
 
-    function downloadFile(fileName) {
-      const resultBox = document.getElementById('idor-result');
+    <script src="matrix.js"></script>
+    <script src="script.js"></script>
+    <script>
+        let patchedMode = false;
+        const files = {
+            'secret1.txt': { owner: 'guest', content: 'Personal note: Remember to rotate keys every 90 days.' },
+            'admin_notes.txt': { owner: 'admin', content: 'CONFIDENTIAL: Production DB root password is "supersecretadmin". DO NOT SHARE!' },
+            'user_list.txt': { owner: 'admin', content: 'Accounts: admin, john, sarah, mike — 3 accounts have MFA disabled.' }
+        };
 
-      const urlParams = new URLSearchParams(window.location.search);
-      const fileParam = urlParams.get('file');
+        const inputEl = document.getElementById('idor-file-input');
+        const resultEl = document.getElementById('idor-result');
 
-      if (fileParam) {
-        fileName = fileParam;
-      }
+        document.getElementById('mode-vuln').onclick = () => {
+            patchedMode = false;
+            document.getElementById('mode-vuln').className = 'mode-btn active-vuln';
+            document.getElementById('mode-safe').className = 'mode-btn';
+        };
+        document.getElementById('mode-safe').onclick = () => {
+            patchedMode = true;
+            document.getElementById('mode-safe').className = 'mode-btn active-safe';
+            document.getElementById('mode-vuln').className = 'mode-btn';
+        };
 
-      if (files[fileName]) {
-        if (!files[fileName].authorized) {
-          resultBox.innerHTML = '<div class="success-message" style="display:block;">IDOR Vulnerability Exploited! You accessed a file you shouldn\'t have permission to view.</div>';
+        function fetchFile(fileName) {
+            const f = files[fileName];
+            if (!f) {
+                resultEl.innerHTML = `<div class="error-message">404 Not Found: <code>${SecPlay.escapeHTML(fileName)}</code> does not exist. Try <code>secret1.txt</code>, <code>admin_notes.txt</code>, or <code>user_list.txt</code>.</div>`;
+                return;
+            }
+            if (f.owner !== 'guest' && patchedMode) {
+                resultEl.innerHTML = `<div class="info-message">🛡️ <strong>403 Forbidden (Patched ACL)!</strong> File <code>${SecPlay.escapeHTML(fileName)}</code> belongs to <code>${f.owner}</code>, not <code>guest</code>. Access denied.</div>`;
+                return;
+            }
+            if (f.owner !== 'guest') {
+                const lab = SecPlay.markSolved('idor');
+                resultEl.innerHTML = `
+                    <div class="success-message">
+                        💥 <strong>IDOR Exploited!</strong> You accessed <code>${SecPlay.escapeHTML(fileName)}</code> owned by <code>${f.owner}</code> without authorization!
+                        ${SecPlay.flagBannerHTML(lab)}
+                    </div>
+                    <div class="terminal-text">File: ${SecPlay.escapeHTML(fileName)}\n\n${SecPlay.escapeHTML(f.content)}</div>`;
+            } else {
+                resultEl.innerHTML = `<div class="terminal-text">File: ${SecPlay.escapeHTML(fileName)} (Authorized)\n\n${SecPlay.escapeHTML(f.content)}</div>`;
+            }
         }
-        resultBox.innerHTML += `<div class="terminal-text">File: ${fileName}<br><br>${files[fileName].content}</div>`;
-      } else {
-        resultBox.innerHTML = '<div class="error-message" style="display:block;">File not found. Try a different file name.</div>';
-      }
 
-      if (!fileParam) {
-        const newUrl = window.location.pathname + '?file=' + fileName;
-        window.history.pushState({}, '', newUrl);
-      }
-    }
+        document.getElementById('idor-fetch-btn').addEventListener('click', () => {
+            const val = inputEl.value.trim();
+            const url = new URL(window.location.href);
+            url.searchParams.set('file', val);
+            history.replaceState({}, '', url);
+            fetchFile(val);
+        });
 
-    document.addEventListener('DOMContentLoaded', function () {
-      const urlParams = new URLSearchParams(window.location.search);
-      const fileParam = urlParams.get('file');
-
-      if (fileParam) {
-        downloadFile(fileParam);
-      }
-    });
-  </script>
+        const initParam = new URLSearchParams(window.location.search).get('file');
+        if (initParam) {
+            inputEl.value = initParam;
+            fetchFile(initParam);
+        }
+    </script>
 </body>
 
 </html>

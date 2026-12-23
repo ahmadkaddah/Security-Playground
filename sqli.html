@@ -2,55 +2,158 @@
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SQL Injection Challenge - Security Playground</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="script.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Injection Lab — Security Playground</title>
+    <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-  <header>
-    <h1>SQL Injection Challenge <span class="blink">_</span></h1>
-    <p>SQL Injection Vulnerability Demo</p>
-  </header>
-
-  <div class="container">
-    <nav>
-      <ul>
-        <li><a href="index.html">Home</a></li>
-      </ul>
-    </nav>
-
-    <div class="challenge-container">
-      <div class="challenge-description">
-        <h2>SQL Injection (SQLi)</h2>
-        <p>SQL Injection is a code injection technique that exploits vulnerabilities in applications that interact with
-          databases. Attackers can insert malicious SQL statements that can read, modify, or delete data.</p>
-        <p>Try to bypass the login by entering SQL code that will make the WHERE clause always evaluate to true.</p>
-        <button class="solution-button" onclick="toggleSolution('sqli-solution')">Show Solution</button>
-        <div id="sqli-solution" class="solution-container">
-          <p>Enter anything in the username field and the following in the password field:</p>
-          <div class="terminal-text">anything' OR '1'='1</div>
-          <p>This SQL injection attack modifies the query to always return true, bypassing the authentication check.</p>
+    <header>
+        <div class="header-inner">
+            <a href="index.html" class="brand-link">
+                <div>
+                    <h1>🛡️ Security Playground <span class="blink">_</span></h1>
+                    <p class="header-sub">Lab 02 • SQL Injection (SQLi)</p>
+                </div>
+            </a>
+            <div class="header-controls">
+                <button id="matrix-toggle-btn" class="pill-btn" type="button">Matrix: ON</button>
+            </div>
         </div>
-      </div>
+    </header>
 
-      <h2>Admin Login</h2>
-      <div class="form-group">
-        <input type="text" id="username" placeholder="Username">
-        <input type="password" id="password" placeholder="Password">
-        <button onclick="checkLogin()">Login</button>
-      </div>
+    <main class="container">
+        <div id="lab-nav-links" class="lab-nav"></div>
 
-      <div id="sql-result" class="result-box">
-      </div>
-    </div>
-  </div>
+        <section class="challenge-container">
+            <div class="lab-header-row">
+                <div>
+                    <h2>SQL Injection (SQLi)</h2>
+                    <div class="card-badges">
+                        <span class="badge badge-easy">Easy</span>
+                        <span class="badge badge-owasp">A03:2021 Injection</span>
+                    </div>
+                </div>
+                <div class="mode-switch-box">
+                    <button type="button" id="mode-vuln" class="mode-btn active-vuln">🔓 Vulnerable</button>
+                    <button type="button" id="mode-safe" class="mode-btn">🛡️ Patched</button>
+                </div>
+            </div>
 
-  <footer>
-    Made by D7M0S — For educational purposes only.
-  </footer>
+            <div class="challenge-description">
+                <p>SQL Injection happens when user input is concatenated directly into a database query. Watch the <strong>Live SQL Query Visualizer</strong> below update in real time as you type, and bypass authentication without knowing the admin password.</p>
+                <div class="hints-bar">
+                    <button type="button" class="pill-btn" onclick="SecPlay.toggleBox('hint1')">💡 Hint</button>
+                    <button type="button" class="pill-btn" onclick="SecPlay.toggleBox('solution')">🔑 Solution</button>
+                </div>
+                <div id="hint1" class="hint-box">Use a single quote <code>'</code> to break out of the string literal and add an always-true condition like <code>OR '1'='1</code> or a SQL comment <code>--</code>.</div>
+                <div id="solution" class="hint-box">
+                    <p>Enter either of these in Username or Password:</p>
+                    <div class="terminal-text">admin' --   (in Username)
+' OR '1'='1 (in Password)</div>
+                </div>
+            </div>
+
+            <div class="lab-panel">
+                <h3>Live SQL Query Visualizer</h3>
+                <div id="sql-live" class="sql-live"></div>
+
+                <h3>Admin Login</h3>
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" placeholder="e.g. admin">
+                    <label for="password">Password</label>
+                    <input type="text" id="password" placeholder="e.g. ' OR '1'='1">
+                    <button type="button" class="btn" id="login-btn">Login</button>
+                </div>
+
+                <div id="sql-result" class="result-box"></div>
+            </div>
+
+            <div class="code-diff">
+                <div class="code-pane vuln">
+                    <div class="code-pane-head">❌ Vulnerable String Concatenation</div>
+                    <pre>const query = `SELECT * FROM users
+  WHERE username='${user}'
+  AND password='${pass}'`;</pre>
+                </div>
+                <div class="code-pane safe">
+                    <div class="code-pane-head">✅ Patched Parameterized Query</div>
+                    <pre>db.query(
+  'SELECT * FROM users WHERE username = ? AND password = ?',
+  [user, pass]
+);</pre>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>Security Playground v2 — For educational purposes only.</footer>
+
+    <script src="matrix.js"></script>
+    <script src="script.js"></script>
+    <script>
+        let patchedMode = false;
+        const userEl = document.getElementById('username');
+        const passEl = document.getElementById('password');
+        const liveEl = document.getElementById('sql-live');
+        const resultEl = document.getElementById('sql-result');
+
+        function renderLiveSql() {
+            const u = userEl.value;
+            const p = passEl.value;
+            if (patchedMode) {
+                liveEl.innerHTML = `<span class="sql-kw">SELECT</span> * <span class="sql-kw">FROM</span> users <span class="sql-kw">WHERE</span> username = <span class="sql-kw">?</span> <span class="sql-kw">AND</span> password = <span class="sql-kw">?</span>  <span style="color:#94a3b8">// Bound params: [${SecPlay.escapeHTML(JSON.stringify(u))}, ${SecPlay.escapeHTML(JSON.stringify(p))}]</span>`;
+            } else {
+                const uHtml = u.includes("'") || u.includes('--') ? `<span class="sql-inject">${SecPlay.escapeHTML(u)}</span>` : SecPlay.escapeHTML(u);
+                const pHtml = p.includes("'") || p.includes('--') ? `<span class="sql-inject">${SecPlay.escapeHTML(p)}</span>` : SecPlay.escapeHTML(p);
+                liveEl.innerHTML = `<span class="sql-kw">SELECT</span> * <span class="sql-kw">FROM</span> users <span class="sql-kw">WHERE</span> username = '${uHtml}' <span class="sql-kw">AND</span> password = '${pHtml}'`;
+            }
+        }
+
+        document.getElementById('mode-vuln').onclick = () => {
+            patchedMode = false;
+            document.getElementById('mode-vuln').className = 'mode-btn active-vuln';
+            document.getElementById('mode-safe').className = 'mode-btn';
+            renderLiveSql();
+        };
+        document.getElementById('mode-safe').onclick = () => {
+            patchedMode = true;
+            document.getElementById('mode-safe').className = 'mode-btn active-safe';
+            document.getElementById('mode-vuln').className = 'mode-btn';
+            renderLiveSql();
+        };
+
+        userEl.addEventListener('input', renderLiveSql);
+        passEl.addEventListener('input', renderLiveSql);
+        renderLiveSql();
+
+        document.getElementById('login-btn').addEventListener('click', () => {
+            const u = userEl.value.trim();
+            const p = passEl.value.trim();
+            const sqliRegex = /('|\s+or\s+|--|#|\/\*|1\s*=\s*1)/i;
+            const injected = sqliRegex.test(u) || sqliRegex.test(p);
+
+            if (patchedMode) {
+                resultEl.innerHTML = `<div class="info-message">🛡️ <strong>Patched Mode Blocked SQLi!</strong> Parameterized queries treat your input strictly as data, never as executable SQL syntax.</div>`;
+                return;
+            }
+
+            if (injected) {
+                const lab = SecPlay.markSolved('sqli');
+                resultEl.innerHTML = `
+                    <div class="success-message">
+                        💥 <strong>SQL Injection Successful!</strong> Authentication bypassed — query returned <code>admin</code> row (1 row matched).
+                        ${SecPlay.flagBannerHTML(lab)}
+                    </div>`;
+            } else {
+                resultEl.innerHTML = `<div class="error-message">Invalid credentials. Try injecting SQL syntax into Username or Password!</div>`;
+            }
+        });
+    </script>
 </body>
 
 </html>

@@ -2,50 +2,45 @@
 
 # 🛡️ Security Playground
 
-![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat&logo=html5&logoColor=white) ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat&logo=css3&logoColor=white) ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat&logo=javascript&logoColor=black)
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat&logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat&logo=css3&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat&logo=javascript&logoColor=black)
+![OWASP](https://img.shields.io/badge/OWASP_Top_10-13_Labs-00ff88?style=flat)
 
-[![Live Demo](https://img.shields.io/badge/▶_Live_Demo-Open-2ea44f?style=for-the-badge)](https://ahmadkaddah.github.io/Security-Playground/)
-
-<img src="https://raw.githubusercontent.com/ahmadkaddah/for-contact/main/Security-Playground.png" alt="Security-Playground screenshot" width="800">
+<img src="assets/banner.svg" alt="Security Playground banner" width="800">
 
 </div>
 
 ---
 
-Interactive demos for learning common web vulnerabilities in a safe, local playground.
+An interactive, local **OWASP Top 10 & Web Security CTF Playground** with 13 hands-on vulnerability labs, **Vulnerable vs Patched** code comparisons, live attack visualizers, progressive hints, and a built-in CTF score/rank tracker.
 
-عروض تفاعلية لتعلم ثغرات الويب الشائعة داخل بيئة تجريبية آمنة.
+منصة تعليمية تفاعلية تضم 13 مختبراً عملياً لأشهر ثغرات أمن الويب وفق OWASP Top 10 مع مقارنة مباشرة بين الكود المصاب والكود الآمن ونظام تقدم ورتب CTF.
 
-## Topics covered | المواضيع
+## ✨ Labs Included (13 Interactive Challenges)
 
-- Cross-Site Scripting (XSS)
-- SQL Injection
-- Cross-Site Request Forgery (CSRF)
-- Insecure Direct Object References (IDOR)
-- Clickjacking
-- Weak passwords
-- CAPTCHA and authentication examples
-- Directory listing and security misconfiguration
-- Base64 encoding
+| # | Lab | Category | OWASP Mapping |
+|---|---|---|---|
+| 1 | **Cross-Site Scripting (XSS)** | Client-Side | A03:2021 Injection |
+| 2 | **SQL Injection (SQLi)** + Live Query Visualizer | Injection | A03:2021 Injection |
+| 3 | **Clickjacking** + X-Ray Opacity Slider | Client-Side | A04:2021 Insecure Design |
+| 4 | **CSRF Simulation** + Anti-CSRF Token Mode | Client-Side | A01:2021 Broken Access |
+| 5 | **Hardcoded Credentials** | Auth | A07:2021 Auth Failures |
+| 6 | **IDOR** + Simulated URL Bar & ACL Mode | Auth | A01:2021 Broken Access |
+| 7 | **Security Misconfiguration** + Exposed Admin Panel | Recon | A05:2021 Misconfiguration |
+| 8 | **Directory Listing** + Interactive File Viewer | Recon | A05:2021 Misconfiguration |
+| 9 | **Weak Password Policy** | Auth | A07:2021 Auth Failures |
+| 10 | **Base64 Is Not Encryption** + Built-in Decoder | Recon | A02:2021 Crypto Failures |
+| 11 | **Client-Side CAPTCHA Bypass** | Client-Side | A04:2021 Insecure Design |
+| 12 | **JWT Token Tampering (`alg: none`)** *(NEW)* | Auth | A07:2021 Auth Failures |
+| 13 | **Path Traversal (`../../../etc/passwd`)** *(NEW)* | Injection | A01:2021 Broken Access |
 
-## Purpose | الهدف
-
-This project was built for learning and awareness: to see how common web-security issues work, why they matter, and how developers can avoid them.
-
-تم بناء هذا المشروع للتعلم والتوعية: لفهم كيف تعمل مشاكل أمن الويب الشائعة، وليش هي مهمة، وكيف بقدر المطور يتجنبها.
-
-> ⚠️ For educational use only. Only test security techniques on systems you own or have explicit permission to test.
->
-> للاستخدام التعليمي فقط. لا تختبر أي تقنية أمنية إلا على أنظمة بتملكها أو عندك إذن صريح لاختبارها.
-
-## Built with | التقنيات المستخدمة
-
-![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat&logo=html5&logoColor=white) ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat&logo=css3&logoColor=white) ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat&logo=javascript&logoColor=black)
+> ⚠️ **Educational Use Only**: Never test security exploits on systems you do not own or lack explicit written authorization for.
 
 ---
 
 <div align="center">
 
-Made by [Ahmad Kaddah](https://github.com/ahmadkaddah) ✨
+Made with care ✨
 
 </div>

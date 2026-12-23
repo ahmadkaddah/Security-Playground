@@ -2,68 +2,107 @@
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Weak Authentication - Security Playground</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="script.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hardcoded Auth Lab — Security Playground</title>
+    <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-  <header>
-    <h1>Weak Authentication <span class="blink">_</span></h1>
-    <p>Weak Authentication Vulnerability Demo</p>
-  </header>
-
-  <div class="container">
-    <nav>
-      <ul>
-        <li><a href="index.html">Home</a></li>
-      </ul>
-    </nav>
-
-    <div class="challenge-container">
-      <div class="challenge-description">
-        <h2>Weak Authentication</h2>
-        <p>Weak authentication vulnerabilities occur when applications use insecure methods to verify user identity.
-          This includes hardcoded credentials, weak password policies, or client-side authentication.</p>
-        <p>Try to find the admin password by examining the source code.</p>
-        <button class="solution-button" onclick="toggleSolution('auth-solution')">Show Solution</button>
-        <div id="auth-solution" class="solution-container">
-          <p>The password is hardcoded in the JavaScript file (script.js):</p>
-          <div class="terminal-text">const secretPass = 'admin123';</div>
-          <p>This demonstrates why authentication should never be performed client-side, as anyone can view the source
-            code and find hardcoded credentials.</p>
+    <header>
+        <div class="header-inner">
+            <a href="index.html" class="brand-link">
+                <div>
+                    <h1>🛡️ Security Playground <span class="blink">_</span></h1>
+                    <p class="header-sub">Lab 05 • Hardcoded Client-Side Credentials</p>
+                </div>
+            </a>
+            <div class="header-controls">
+                <button id="matrix-toggle-btn" class="pill-btn" type="button">Matrix: ON</button>
+            </div>
         </div>
-      </div>
+    </header>
 
-      <h2>Admin Panel Login</h2>
-      <div class="form-group">
-        <input type="text" value="admin" disabled placeholder="Username">
-        <input type="password" id="auth-password" placeholder="Password">
-        <button onclick="checkAuth()">Login</button>
-      </div>
+    <main class="container">
+        <div id="lab-nav-links" class="lab-nav"></div>
 
-      <div id="auth-result" class="result-box">
-      </div>
+        <section class="challenge-container">
+            <div class="lab-header-row">
+                <div>
+                    <h2>Hardcoded Credentials</h2>
+                    <div class="card-badges">
+                        <span class="badge badge-easy">Easy</span>
+                        <span class="badge badge-owasp">A07:2021 Auth Failures</span>
+                    </div>
+                </div>
+            </div>
 
-      <div class="challenge-description">
-        <h3>How to Prevent Weak Authentication</h3>
-        <p>To prevent weak authentication vulnerabilities:</p>
-        <ul>
-          <li>Never store credentials in client-side code</li>
-          <li>Implement proper server-side authentication</li>
-          <li>Use strong password policies</li>
-          <li>Implement multi-factor authentication</li>
-          <li>Use secure session management</li>
-        </ul>
-      </div>
-    </div>
-  </div>
+            <div class="challenge-description">
+                <p>Developers sometimes mistakenly leave hardcoded passwords or API keys in frontend JavaScript. Anyone can open DevTools or View Source and steal them in seconds. Find the admin password in this page's source code!</p>
+                <div class="hints-bar">
+                    <button type="button" class="pill-btn" onclick="SecPlay.toggleBox('hint1')">💡 Hint</button>
+                    <button type="button" class="pill-btn" onclick="SecPlay.toggleBox('solution')">🔑 Solution</button>
+                </div>
+                <div id="hint1" class="hint-box">Inspect the <code>&lt;script&gt;</code> block at the bottom of this page for <code>HARDCODED_ADMIN_PASS</code>.</div>
+                <div id="solution" class="hint-box">
+                    <div class="terminal-text">const HARDCODED_ADMIN_PASS = 'admin123';</div>
+                </div>
+            </div>
 
-  <footer>
-    Made by D7M0S — For educational purposes only.
-  </footer>
+            <div class="lab-panel">
+                <h3>Admin Portal Login</h3>
+                <div class="form-group">
+                    <label for="auth-user">Username</label>
+                    <input type="text" id="auth-user" value="admin" disabled>
+                    <label for="auth-password">Password</label>
+                    <input type="password" id="auth-password" placeholder="Enter admin password...">
+                    <button type="button" class="btn" id="auth-login-btn">Login</button>
+                </div>
+                <div id="auth-result" class="result-box"></div>
+            </div>
+
+            <div class="code-diff">
+                <div class="code-pane vuln">
+                    <div class="code-pane-head">❌ Client-Side Secret</div>
+                    <pre>if (input === 'admin123') {
+  grantAdminAccess();
+}</pre>
+                </div>
+                <div class="code-pane safe">
+                    <div class="code-pane-head">✅ Server-Side Hashed Auth</div>
+                    <pre>// Verify bcrypt/Argon2 hash on server
+const ok = await bcrypt.compare(input, user.passwordHash);
+if (ok) issueHttpOnlySessionCookie(res);</pre>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>Security Playground v2 — For educational purposes only.</footer>
+
+    <script src="matrix.js"></script>
+    <script src="script.js"></script>
+    <script>
+        // Intentionally hardcoded credential for educational lab
+        const HARDCODED_ADMIN_PASS = 'admin123';
+
+        document.getElementById('auth-login-btn').addEventListener('click', () => {
+            const val = document.getElementById('auth-password').value;
+            const res = document.getElementById('auth-result');
+            if (val === HARDCODED_ADMIN_PASS) {
+                const lab = SecPlay.markSolved('auth');
+                res.innerHTML = `
+                    <div class="success-message">
+                        💥 <strong>Hardcoded Credential Exploited!</strong> Never embed passwords or secrets in frontend code.
+                        ${SecPlay.flagBannerHTML(lab)}
+                    </div>`;
+            } else {
+                res.innerHTML = `<div class="error-message">Access Denied. Try viewing the page source code!</div>`;
+            }
+        });
+    </script>
 </body>
 
 </html>

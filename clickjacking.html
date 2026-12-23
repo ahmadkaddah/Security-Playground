@@ -2,82 +2,128 @@
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Clickjacking Demo - Security Playground</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="script.js"></script>
-  <script src="matrix.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clickjacking Lab — Security Playground</title>
+    <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-  <header>
-    <h1>Clickjacking Demo <span class="blink">_</span></h1>
-    <p>Clickjacking Vulnerability Demo</p>
-  </header>
-
-  <div class="container">
-    <nav>
-      <ul>
-        <li><a href="index.html">Home</a></li>
-      </ul>
-    </nav>
-
-    <div class="challenge-container">
-      <div class="challenge-description">
-        <h2>Clickjacking</h2>
-        <p>Clickjacking is a technique where attackers trick users into clicking on something different from what they
-          perceive. This is typically done by layering transparent elements over legitimate buttons or links.</p>
-        <p>Try to identify what happens when you interact with the demonstration below.</p>
-        <button class="solution-button" onclick="toggleSolution('clickjacking-solution')">Show Solution</button>
-        <div id="clickjacking-solution" class="solution-container">
-          <p>The "Click here to win a prize!" button has a transparent button positioned over it that contains a button
-            to delete your account.</p>
-          <p>When you click the visible button, you're actually clicking the hidden button underneath.</p>
-          <p>This demonstrates why websites should implement frame-busting code and use the X-Frame-Options HTTP header
-            to prevent their content from being embedded in iframes on other sites.</p>
+    <header>
+        <div class="header-inner">
+            <a href="index.html" class="brand-link">
+                <div>
+                    <h1>🛡️ Security Playground <span class="blink">_</span></h1>
+                    <p class="header-sub">Lab 03 • Clickjacking (UI Redressing)</p>
+                </div>
+            </a>
+            <div class="header-controls">
+                <button id="matrix-toggle-btn" class="pill-btn" type="button">Matrix: ON</button>
+            </div>
         </div>
-      </div>
+    </header>
 
-      <h2>Win a Prize!</h2>
-      <div class="clickjacking-demo">
-        <div id="clickjacking-overlay" class="overlay-container">
-          <button class="prize-button">Click here to win a prize!</button>
-          <button id="hidden-button" class="hidden-button">Delete Account</button>
-        </div>
-      </div>
+    <main class="container">
+        <div id="lab-nav-links" class="lab-nav"></div>
 
-      <div id="clickjacking-result" class="result-box">
-      </div>
+        <section class="challenge-container">
+            <div class="lab-header-row">
+                <div>
+                    <h2>Clickjacking Attack</h2>
+                    <div class="card-badges">
+                        <span class="badge badge-easy">Easy</span>
+                        <span class="badge badge-owasp">A04:2021 Insecure Design</span>
+                    </div>
+                </div>
+                <div class="mode-switch-box">
+                    <button type="button" id="mode-vuln" class="mode-btn active-vuln">🔓 Vulnerable</button>
+                    <button type="button" id="mode-safe" class="mode-btn">🛡️ Patched</button>
+                </div>
+            </div>
 
-      <div class="challenge-description">
-        <h3>How to Prevent Clickjacking</h3>
-        <p>To prevent clickjacking attacks:</p>
-        <ul>
-          <li>Implement frame-busting JavaScript code that prevents your site from being framed</li>
-          <li>Use the X-Frame-Options HTTP header (DENY or SAMEORIGIN)</li>
-          <li>Use the Content-Security-Policy header with frame-ancestors directive</li>
-          <li>Implement user interaction confirmation for sensitive actions</li>
-        </ul>
-        <div class="code-example">
-          <p>Example X-Frame-Options header:</p>
-          <pre><code>X-Frame-Options: DENY</code></pre>
-          <p>Example Content-Security-Policy:</p>
-          <pre><code>Content-Security-Policy: frame-ancestors 'none';</code></pre>
-          <p>Example frame-busting code:</p>
-          <pre><code>if (window.self !== window.top) {
-  window.top.location = window.self.location;
-}</code></pre>
-        </div>
-      </div>
-    </div>
-  </div>
+            <div class="challenge-description">
+                <p>Clickjacking tricks users into clicking a concealed, transparent element layered on top of a tempting decoy button. Click the green button below — then drag the <strong>X-Ray Opacity Slider</strong> to reveal what was really hiding underneath!</p>
+            </div>
 
-  <canvas id="matrix-canvas" class="matrix-background"></canvas>
+            <div class="lab-panel" style="text-align:center;">
+                <h3>🎉 Win a Free Prize!</h3>
+                <div class="clickjacking-stage">
+                    <button type="button" class="prize-button" id="prize-btn">🎁 Claim Your Prize!</button>
+                    <button type="button" class="hidden-button" id="hidden-button">⚠️ DELETE MY ACCOUNT</button>
+                </div>
 
-  <footer>
-    Made by D7M0S — For educational purposes only.
-  </footer>
+                <div class="xray-row">
+                    <span>🔍 X-Ray Opacity:</span>
+                    <input type="range" id="xray-slider" min="2" max="95" value="2">
+                    <span id="xray-val">2%</span>
+                </div>
+
+                <div id="clickjacking-result" class="result-box"></div>
+            </div>
+
+            <div class="code-diff">
+                <div class="code-pane vuln">
+                    <div class="code-pane-head">❌ Missing Frame Headers</div>
+                    <pre>// Server sends no framing restrictions
+// Any malicious site can embed your app in an &lt;iframe&gt;</pre>
+                </div>
+                <div class="code-pane safe">
+                    <div class="code-pane-head">✅ HTTP Security Headers</div>
+                    <pre>X-Frame-Options: DENY
+Content-Security-Policy: frame-ancestors 'none';</pre>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>Security Playground v2 — For educational purposes only.</footer>
+
+    <script src="matrix.js"></script>
+    <script src="script.js"></script>
+    <script>
+        let patchedMode = false;
+        const hiddenBtn = document.getElementById('hidden-button');
+        const prizeBtn = document.getElementById('prize-btn');
+        const slider = document.getElementById('xray-slider');
+        const xrayVal = document.getElementById('xray-val');
+        const resultEl = document.getElementById('clickjacking-result');
+
+        document.getElementById('mode-vuln').onclick = () => {
+            patchedMode = false;
+            document.getElementById('mode-vuln').className = 'mode-btn active-vuln';
+            document.getElementById('mode-safe').className = 'mode-btn';
+            hiddenBtn.style.pointerEvents = 'auto';
+        };
+        document.getElementById('mode-safe').onclick = () => {
+            patchedMode = true;
+            document.getElementById('mode-safe').className = 'mode-btn active-safe';
+            document.getElementById('mode-vuln').className = 'mode-btn';
+            hiddenBtn.style.pointerEvents = 'none';
+        };
+
+        slider.addEventListener('input', () => {
+            hiddenBtn.style.opacity = (slider.value / 100).toFixed(2);
+            xrayVal.textContent = `${slider.value}%`;
+        });
+
+        hiddenBtn.addEventListener('click', () => {
+            const lab = SecPlay.markSolved('clickjacking');
+            slider.value = 85;
+            hiddenBtn.style.opacity = '0.85';
+            xrayVal.textContent = '85%';
+            resultEl.innerHTML = `
+                <div class="success-message">
+                    💥 <strong>Clickjacking Triggered!</strong> You intended to claim a prize, but actually clicked the invisible <strong>DELETE MY ACCOUNT</strong> button layered on top!
+                    ${SecPlay.flagBannerHTML(lab)}
+                </div>`;
+        });
+
+        prizeBtn.addEventListener('click', () => {
+            resultEl.innerHTML = `<div class="info-message">🛡️ <strong>Patched Mode Protected You!</strong> With <code>Content-Security-Policy: frame-ancestors 'none'</code>, the attacker could not overlay your account controls.</div>`;
+        });
+    </script>
 </body>
 
 </html>

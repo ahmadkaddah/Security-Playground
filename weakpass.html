@@ -2,97 +2,91 @@
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Weak Password - Security Playground</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="script.js"></script>
-  <script src="matrix.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weak Password Lab — Security Playground</title>
+    <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-  <header>
-    <h1>Weak Password <span class="blink">_</span></h1>
-    <p>Weak Password Vulnerability Demo</p>
-  </header>
-
-  <div class="container">
-    <nav>
-      <ul>
-        <li><a href="index.html">Home</a></li>
-      </ul>
-    </nav>
-
-    <div class="challenge-container">
-      <div class="challenge-description">
-        <h2>Weak Password Vulnerability</h2>
-        <p>Weak passwords are one of the most common security vulnerabilities. They can be easily guessed or cracked
-          using brute force attacks or common password lists.</p>
-        <p>Try to guess the admin password for this system. It's a commonly used weak password.</p>
-        <button class="solution-button" onclick="toggleSolution('weakpass-solution')">Show Solution</button>
-        <div id="weakpass-solution" class="solution-container">
-          <p>The password is one of the most common weak passwords:</p>
-          <div class="terminal-text">123456</div>
-          <p>This demonstrates why using common or simple passwords is dangerous.</p>
+    <header>
+        <div class="header-inner">
+            <a href="index.html" class="brand-link">
+                <div>
+                    <h1>🛡️ Security Playground <span class="blink">_</span></h1>
+                    <p class="header-sub">Lab 09 • Weak Password Policy</p>
+                </div>
+            </a>
+            <div class="header-controls">
+                <button id="matrix-toggle-btn" class="pill-btn" type="button">Matrix: ON</button>
+            </div>
         </div>
-      </div>
+    </header>
 
-      <h2>Admin Login</h2>
-      <div class="form-group">
-        <input type="text" value="admin" disabled placeholder="Username">
-        <input type="password" id="weak-password" placeholder="Password">
-        <button onclick="checkWeakPassword()">Login</button>
-      </div>
+    <main class="container">
+        <div id="lab-nav-links" class="lab-nav"></div>
 
-      <div id="weakpass-result" class="result-box">
-      </div>
+        <section class="challenge-container">
+            <div class="lab-header-row">
+                <div>
+                    <h2>Weak Password Policy</h2>
+                    <div class="card-badges">
+                        <span class="badge badge-easy">Easy</span>
+                        <span class="badge badge-owasp">A07:2021 Auth Failures</span>
+                    </div>
+                </div>
+            </div>
 
-      <div class="challenge-description">
-        <h3>How to Prevent Weak Password Vulnerabilities</h3>
-        <p>To prevent weak password vulnerabilities:</p>
-        <ul>
-          <li>Implement strong password policies</li>
-          <li>Require minimum password length (at least 12 characters)</li>
-          <li>Require a mix of uppercase, lowercase, numbers, and special characters</li>
-          <li>Check passwords against lists of commonly used or compromised passwords</li>
-          <li>Implement multi-factor authentication</li>
-          <li>Use password managers to generate and store complex passwords</li>
-        </ul>
-      </div>
-    </div>
-  </div>
+            <div class="challenge-description">
+                <p>Credential stuffing and dictionary attacks test the top 100 most common passwords in milliseconds. Guess the weak password used by this admin account (with zero rate-limiting!).</p>
+                <div class="hints-bar">
+                    <button type="button" class="pill-btn" onclick="SecPlay.toggleBox('hint1')">💡 Hint</button>
+                    <button type="button" class="pill-btn" onclick="SecPlay.toggleBox('solution')">🔑 Solution</button>
+                </div>
+                <div id="hint1" class="hint-box">Think of the #1 most commonly used numeric sequence in the world.</div>
+                <div id="solution" class="hint-box">
+                    <div class="terminal-text">123456</div>
+                </div>
+            </div>
 
-  <footer>
-    Made by D7M0S — For educational purposes only.
-  </footer>
+            <div class="lab-panel">
+                <h3>Admin Login (No Rate Limiting)</h3>
+                <div class="form-group">
+                    <label for="weak-user">Username</label>
+                    <input type="text" id="weak-user" value="admin" disabled>
+                    <label for="weak-password">Password</label>
+                    <input type="password" id="weak-password" placeholder="Try a common weak password...">
+                    <button type="button" class="btn" id="weak-login-btn">Login</button>
+                </div>
+                <div id="weakpass-result" class="result-box"></div>
+            </div>
+        </section>
+    </main>
 
-  <script>
-    const secretPass = '123456';
+    <footer>Security Playground v2 — For educational purposes only.</footer>
 
-    function checkWeakPassword() {
-      const passwordInput = document.getElementById('weak-password').value;
-      const resultBox = document.getElementById('weakpass-result');
-
-      if (passwordInput === secretPass) {
-        resultBox.innerHTML = `
-          <div class="success-message" style="display:block;">
-            Correct! You guessed a weak password.
-          </div>
-          <div class="terminal-text">
-            Password: "${passwordInput}" is one of the most commonly used passwords.<br>
-            In 2022, it was still #1 on the list of most common passwords.
-          </div>
-          <p>This demonstrates why using common passwords is dangerous. Attackers often try these first.</p>
-        `;
-      } else {
-        resultBox.innerHTML = `
-          <div class="error-message" style="display:block;">
-            Incorrect password. Try a common weak password!
-          </div>
-        `;
-      }
-    }
-  </script>
+    <script src="matrix.js"></script>
+    <script src="script.js"></script>
+    <script>
+        let attempts = 0;
+        document.getElementById('weak-login-btn').addEventListener('click', () => {
+            attempts++;
+            const val = document.getElementById('weak-password').value;
+            const res = document.getElementById('weakpass-result');
+            if (val === '123456') {
+                const lab = SecPlay.markSolved('weakpass');
+                res.innerHTML = `
+                    <div class="success-message">
+                        💥 <strong>Weak Password Cracked in ${attempts} attempt(s)!</strong> Modern GPUs crack <code>123456</code> in under 0.0001 seconds. Always enforce 12+ char passwords, breached-password checks, MFA, and rate limiting.
+                        ${SecPlay.flagBannerHTML(lab)}
+                    </div>`;
+            } else {
+                res.innerHTML = `<div class="error-message">Attempt #${attempts} failed. Try a classic top-10 leaked password!</div>`;
+            }
+        });
+    </script>
 </body>
 
 </html>

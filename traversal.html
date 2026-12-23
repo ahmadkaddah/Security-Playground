@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Path Traversal Lab — Security Playground</title>
+    <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header>
+        <div class="header-inner">
+            <a href="index.html" class="brand-link">
+                <div>
+                    <h1>🛡️ Security Playground <span class="blink">_</span></h1>
+                    <p class="header-sub">Lab 13 • Path Traversal / LFI (NEW)</p>
+                </div>
+            </a>
+            <div class="header-controls">
+                <button id="matrix-toggle-btn" class="pill-btn" type="button">Matrix: ON</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div id="lab-nav-links" class="lab-nav"></div>
+
+        <section class="challenge-container">
+            <div class="lab-header-row">
+                <div>
+                    <h2>Path Traversal (Directory Traversal)</h2>
+                    <div class="card-badges">
+                        <span class="badge badge-hard">Hard</span>
+                        <span class="badge badge-owasp">A01:2021 Broken Access</span>
+                        <span class="badge badge-new">NEW</span>
+                    </div>
+                </div>
+                <div class="mode-switch-box">
+                    <button type="button" id="mode-vuln" class="mode-btn active-vuln">🔓 Vulnerable</button>
+                    <button type="button" id="mode-safe" class="mode-btn">🛡️ Patched (Basename)</button>
+                </div>
+            </div>
+
+            <div class="challenge-description">
+                <p>This document viewer reads files from <code>/var/www/docs/</code> by concatenating the user-supplied filename. Use dot-dot-slash (<code>../</code>) sequences to escape the web directory and read <code>/etc/passwd</code>!</p>
+                <div class="hints-bar">
+                    <button type="button" class="pill-btn" onclick="SecPlay.toggleBox('hint1')">💡 Hint</button>
+                    <button type="button" class="pill-btn" onclick="SecPlay.toggleBox('solution')">🔑 Solution</button>
+                </div>
+                <div id="hint1" class="hint-box">Navigate up 3 directories from <code>/var/www/docs/</code> to reach root <code>/</code>, then target <code>etc/passwd</code>.</div>
+                <div id="solution" class="hint-box">
+                    <div class="terminal-text">../../../etc/passwd</div>
+                </div>
+            </div>
+
+            <div class="lab-panel">
+                <h3>Document Reader</h3>
+                <div class="url-bar-sim">
+                    <span style="color:var(--text-secondary);">/var/www/docs/</span>
+                    <input type="text" id="trav-input" value="welcome.txt" placeholder="filename or ../../../etc/passwd">
+                    <button type="button" class="btn" id="trav-btn">Read File</button>
+                </div>
+                <div id="trav-result" class="result-box"></div>
+            </div>
+
+            <div class="code-diff">
+                <div class="code-pane vuln">
+                    <div class="code-pane-head">❌ Vulnerable Path Join</div>
+                    <pre>const target = '/var/www/docs/' + req.query.file;
+res.send(fs.readFileSync(target, 'utf8'));</pre>
+                </div>
+                <div class="code-pane safe">
+                    <div class="code-pane-head">✅ Patched Canonical Path Check</div>
+                    <pre>const safeName = path.basename(req.query.file);
+const resolved = path.resolve(DOCS_DIR, safeName);
+if (!resolved.startsWith(DOCS_DIR)) return res.status(403).end();</pre>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>Security Playground v2 — For educational purposes only.</footer>
+
+    <script src="matrix.js"></script>
+    <script src="script.js"></script>
+    <script>
+        let patchedMode = false;
+        const inputEl = document.getElementById('trav-input');
+        const resEl = document.getElementById('trav-result');
+
+        document.getElementById('mode-vuln').onclick = () => {
+            patchedMode = false;
+            document.getElementById('mode-vuln').className = 'mode-btn active-vuln';
+            document.getElementById('mode-safe').className = 'mode-btn';
+        };
+        document.getElementById('mode-safe').onclick = () => {
+            patchedMode = true;
+            document.getElementById('mode-safe').className = 'mode-btn active-safe';
+            document.getElementById('mode-vuln').className = 'mode-btn';
+        };
+
+        document.getElementById('trav-btn').addEventListener('click', () => {
+            const val = inputEl.value.trim();
+            const isTraversal = /(\.\.\/|\.\.\\)/.test(val) && /etc\/passwd/i.test(val);
+
+            if (patchedMode && /(\.\.\/|\.\.\\)/.test(val)) {
+                resEl.innerHTML = `<div class="info-message">🛡️ <strong>403 Forbidden (Patched)!</strong> Path traversal sequence <code>../</code> was stripped and canonical path verification blocked escaping <code>/var/www/docs/</code>.</div>`;
+                return;
+            }
+
+            if (isTraversal) {
+                const lab = SecPlay.markSolved('traversal');
+                resEl.innerHTML = `
+                    <div class="success-message">
+                        💥 <strong>Path Traversal Successful!</strong> Escaped <code>/var/www/docs/</code> and read sensitive system file <code>/etc/passwd</code>!
+                        ${SecPlay.flagBannerHTML(lab)}
+                    </div>
+                    <div class="terminal-text">root:x:0:0:root:/root:/bin/bash
+daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin
+www-data:x:33:33:www-data:/var/www:/usr/sbin/nologin
+secadmin:x:1000:1000:Security Admin:/home/secadmin:/bin/bash</div>`;
+            } else if (val === 'welcome.txt') {
+                resEl.innerHTML = `<div class="terminal-text">/var/www/docs/welcome.txt\n\nWelcome to the public documentation portal!</div>`;
+            } else {
+                resEl.innerHTML = `<div class="error-message">File not found inside <code>/var/www/docs/</code>. Try escaping with <code>../../../etc/passwd</code>!</div>`;
+            }
+        });
+    </script>
+</body>
+
+</html>

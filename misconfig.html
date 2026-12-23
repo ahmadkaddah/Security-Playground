@@ -2,77 +2,73 @@
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Security Misconfiguration - Security Playground</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="script.js"></script>
-  <script src="matrix.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Misconfiguration Lab — Security Playground</title>
+    <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-  <header>
-    <h1>Security Misconfiguration <span class="blink">_</span></h1>
-    <p>Security Misconfiguration Vulnerability Demo</p>
-  </header>
-
-  <div class="container">
-    <nav>
-      <ul>
-        <li><a href="index.html">Home</a></li>
-      </ul>
-    </nav>
-
-    <div class="challenge-container">
-      <div class="challenge-description">
-        <h2>Security Misconfiguration</h2>
-        <p>Security misconfigurations are one of the most common vulnerabilities. They occur when security settings are
-          defined, implemented, or maintained improperly.</p>
-        <p>Examples include leaving default accounts enabled, exposing error messages with sensitive information, or
-          including sensitive information in comments.</p>
-        <p>Try to find the hidden admin panel by examining the page source code.</p>
-        <button class="solution-button" onclick="toggleSolution('misconfig-solution')">Show Solution</button>
-        <div id="misconfig-solution" class="solution-container">
-          <p>View the page source code to find the HTML comment revealing the admin panel URL:</p>
-          <div class="terminal-text">&lt;!-- Admin panel: admin-panel.html --&gt;</div>
-          <p>Navigate to admin-panel.html to access the admin panel.</p>
+    <header>
+        <div class="header-inner">
+            <a href="index.html" class="brand-link">
+                <div>
+                    <h1>🛡️ Security Playground <span class="blink">_</span></h1>
+                    <p class="header-sub">Lab 07 • Security Misconfiguration</p>
+                </div>
+            </a>
+            <div class="header-controls">
+                <button id="matrix-toggle-btn" class="pill-btn" type="button">Matrix: ON</button>
+            </div>
         </div>
-      </div>
+    </header>
 
-      <h2>Company Website</h2>
-      <p>Welcome to our company website. This is a public page with general information.</p>
+    <main class="container">
+        <div id="lab-nav-links" class="lab-nav"></div>
 
-      <div class="form-group">
-        <p>Our company provides the following services:</p>
-        <ul>
-          <li>Web Development</li>
-          <li>Security Consulting</li>
-          <li>Network Infrastructure</li>
-        </ul>
-      </div>
+        <section class="challenge-container">
+            <div class="lab-header-row">
+                <div>
+                    <h2>Security Misconfiguration</h2>
+                    <div class="card-badges">
+                        <span class="badge badge-easy">Easy</span>
+                        <span class="badge badge-owasp">A05:2021 Misconfiguration</span>
+                    </div>
+                </div>
+            </div>
 
-      <div id="misconfig-result" class="result-box">
-      </div>
+            <div class="challenge-description">
+                <p>Developers often leave debug comments, staging URLs, or internal links inside production HTML. Inspect this page's HTML source code (<code>Ctrl+U</code> or DevTools) to find the exposed admin panel route and navigate to it!</p>
+                <div class="hints-bar">
+                    <button type="button" class="pill-btn" onclick="SecPlay.toggleBox('hint1')">💡 Hint</button>
+                    <button type="button" class="pill-btn" onclick="SecPlay.toggleBox('solution')">🔑 Solution</button>
+                </div>
+                <div id="hint1" class="hint-box">Look inside the Company Website section in DevTools Elements / View Source for an HTML comment.</div>
+                <div id="solution" class="hint-box">
+                    <p>The hidden HTML comment reveals: <code>&lt;!-- Admin panel: admin-panel.html --&gt;</code></p>
+                    <p><a href="admin-panel.html" class="start-link">Open admin-panel.html →</a></p>
+                </div>
+            </div>
 
-      <div class="challenge-description">
-        <h3>How to Prevent Security Misconfigurations</h3>
-        <p>To prevent security misconfigurations:</p>
-        <ul>
-          <li>Implement a repeatable hardening process</li>
-          <li>Remove or disable unnecessary features</li>
-          <li>Review and update configurations for all security notes, updates, and patches</li>
-          <li>Segment application architecture properly</li>
-          <li>Send security directives to clients (e.g., Security Headers)</li>
-          <li>Remove sensitive information from comments and metadata</li>
-        </ul>
-      </div>
-    </div>
-  </div>
+            <div class="lab-panel">
+                <h3>Acme Corp — Public Website</h3>
+                <!-- Admin panel: admin-panel.html -->
+                <p style="color:var(--text-secondary);margin-bottom:0.75rem;">Welcome to our public corporate portal. Our core services:</p>
+                <ul style="margin-left:1.25rem;color:var(--text-secondary);">
+                    <li>Enterprise Web Engineering</li>
+                    <li>Cloud Infrastructure &amp; DevOps</li>
+                    <li>Security Auditing</li>
+                </ul>
+            </div>
+        </section>
+    </main>
 
-  <footer>
-    Made by D7M0S — For educational purposes only.
-  </footer>
+    <footer>Security Playground v2 — For educational purposes only.</footer>
 
+    <script src="matrix.js"></script>
+    <script src="script.js"></script>
 </body>
 
 </html>

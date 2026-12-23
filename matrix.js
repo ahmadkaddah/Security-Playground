@@ -1,47 +1,75 @@
-function initMatrix() {
-  const canvas = document.getElementById('matrix-canvas');
-  if (!canvas) return;
+/* =========================================================
+   Security Playground v2 — Singleton Matrix Rain Controller
+   ========================================================= */
 
-  const ctx = canvas.getContext('2d');
+window.MatrixBG = (function () {
+    let initialized = false;
+    let running = localStorage.getItem('secplay_matrix') !== 'off';
+    let timer = null;
+    let canvas = null;
+    let ctx = null;
+    let drops = [];
+    const fontSize = 14;
+    const chars = '01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン';
 
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
-
-  const chars = "01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン";
-  const charArray = chars.split('');
-
-  const fontSize = 14;
-  const columns = canvas.width / fontSize;
-
-  const drops = [];
-
-  for (let i = 0; i < columns; i++) {
-    drops[i] = 1;
-  }
-
-  function draw() {
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    ctx.fillStyle = '#0F0';
-    ctx.font = fontSize + 'px monospace';
-
-    for (let i = 0; i < drops.length; i++) {
-      const text = charArray[Math.floor(Math.random() * charArray.length)];
-
-      ctx.fillText(text, i * fontSize, drops[i] * fontSize);
-      if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
-        drops[i] = 0;
-      }
-
-      drops[i]++;
+    function setupCanvas() {
+        if (!canvas) return;
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const cols = Math.ceil(canvas.width / fontSize);
+        drops = Array.from({ length: cols }, () => Math.floor(Math.random() * -40));
     }
-  }
 
-  setInterval(draw, 33);
+    function draw() {
+        if (!running || !ctx) return;
+        ctx.fillStyle = 'rgba(7, 11, 18, 0.08)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#00ff88';
+        ctx.font = `${fontSize}px monospace`;
 
-  window.addEventListener('resize', function () {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-  });
-}
+        for (let i = 0; i < drops.length; i++) {
+            const text = chars[Math.floor(Math.random() * chars.length)];
+            ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+            if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                drops[i] = 0;
+            }
+            drops[i]++;
+        }
+    }
+
+    function init() {
+        if (initialized) return;
+        canvas = document.getElementById('matrix-canvas');
+        if (!canvas) {
+            canvas = document.createElement('canvas');
+            canvas.id = 'matrix-canvas';
+            canvas.className = 'matrix-background';
+            document.body.appendChild(canvas);
+        }
+        ctx = canvas.getContext('2d');
+        initialized = true;
+        setupCanvas();
+        window.addEventListener('resize', setupCanvas);
+
+        if (!running) {
+            canvas.classList.add('paused');
+        }
+        timer = setInterval(draw, 45);
+    }
+
+    function toggle() {
+        running = !running;
+        localStorage.setItem('secplay_matrix', running ? 'on' : 'off');
+        if (canvas) {
+            canvas.classList.toggle('paused', !running);
+            if (!running && ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        return running;
+    }
+
+    function isRunning() {
+        return running;
+    }
+
+    return { init, toggle, isRunning };
+})();

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="480" viewBox="0 0 1200 480">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070b12"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="480" fill="url(#bg)"/>
+  <g transform="translate(130, 145)">
+    <path d="M90 0 L170 32 V94 C170 146 134 180 90 194 C46 180 10 146 10 94 V32 Z" fill="rgba(0,255,136,0.08)" stroke="#00ff88" stroke-width="10" stroke-linejoin="round"/>
+    <text x="90" y="114" font-family="monospace" font-size="56" font-weight="700" fill="#38bdf8" text-anchor="middle">&gt;_</text>
+  </g>
+  <text x="360" y="215" font-family="Segoe UI, monospace" font-size="60" font-weight="800" fill="#00ff88">Security Playground</text>
+  <text x="360" y="275" font-family="Segoe UI, Arial, sans-serif" font-size="27" fill="#e2e8f0">13 Interactive OWASP Top 10 CTF Labs • Vulnerable vs Patched Mode</text>
+  <text x="360" y="325" font-family="Segoe UI, Arial, sans-serif" font-size="27" fill="#38bdf8">منصة تفاعلية لتعلّم ثغرات أمن الويب وطرق الحماية منها</text>
+</svg>

@@ -2,72 +2,116 @@
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CSRF Simulation - Security Playground</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="script.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSRF Lab — Security Playground</title>
+    <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-  <header>
-    <h1>CSRF Simulation <span class="blink">_</span></h1>
-    <p>Cross-Site Request Forgery Vulnerability Demo</p>
-  </header>
-
-  <div class="container">
-    <nav>
-      <ul>
-        <li><a href="index.html">Home</a></li>
-      </ul>
-    </nav>
-
-    <div class="challenge-container">
-      <div class="challenge-description">
-        <h2>Cross-Site Request Forgery (CSRF)</h2>
-        <p>CSRF is an attack that forces authenticated users to execute unwanted actions on a web application in which
-          they're currently authenticated. The attacker tricks the user's browser into making requests to a site without
-          their knowledge.</p>
-        <p>Try to identify what happens when you interact with the form below.</p>
-        <button class="solution-button" onclick="toggleSolution('csrf-solution')">Show Solution</button>
-        <div id="csrf-solution" class="solution-container">
-          <p>Click the "Click here to claim your prize!" button.</p>
-          <p>This simulates a CSRF attack where a malicious website tricks you into performing an action (in this case,
-            transferring money) on another site where you're already authenticated.</p>
-          <p>The form contains hidden fields that specify the recipient and amount, and lacks a CSRF token that would
-            prevent this attack.</p>
+    <header>
+        <div class="header-inner">
+            <a href="index.html" class="brand-link">
+                <div>
+                    <h1>🛡️ Security Playground <span class="blink">_</span></h1>
+                    <p class="header-sub">Lab 04 • Cross-Site Request Forgery (CSRF)</p>
+                </div>
+            </a>
+            <div class="header-controls">
+                <button id="matrix-toggle-btn" class="pill-btn" type="button">Matrix: ON</button>
+            </div>
         </div>
-      </div>
+    </header>
 
-      <h2>Malicious Site Simulation</h2>
-      <div class="form-group">
-        <form id="csrf-form">
-          <input type="hidden" name="recipient" value="attacker@evil.com">
-          <input type="hidden" name="amount" value="1000">
-          <input type="hidden" name="account" value="checking">
-          <button type="button" onclick="simulateTransfer()">Click here to claim your prize!</button>
-        </form>
-      </div>
+    <main class="container">
+        <div id="lab-nav-links" class="lab-nav"></div>
 
-      <div id="csrf-result" class="result-box">
-      </div>
+        <section class="challenge-container">
+            <div class="lab-header-row">
+                <div>
+                    <h2>CSRF Simulation</h2>
+                    <div class="card-badges">
+                        <span class="badge badge-medium">Medium</span>
+                        <span class="badge badge-owasp">A01:2021 Broken Access</span>
+                    </div>
+                </div>
+                <div class="mode-switch-box">
+                    <button type="button" id="mode-vuln" class="mode-btn active-vuln">🔓 Vulnerable</button>
+                    <button type="button" id="mode-safe" class="mode-btn">🛡️ Patched (CSRF Token)</button>
+                </div>
+            </div>
 
-      <div class="challenge-description">
-        <h3>How to Prevent CSRF</h3>
-        <p>Websites can protect against CSRF by implementing:</p>
-        <ul>
-          <li>CSRF tokens - unique, secret, unpredictable values for each user session</li>
-          <li>Same-site cookies</li>
-          <li>Checking the Referer header</li>
-          <li>Requiring re-authentication for sensitive actions</li>
-        </ul>
-      </div>
-    </div>
-  </div>
+            <div class="challenge-description">
+                <p>Imagine you are logged into your bank in another tab. A malicious site embeds a hidden form targeting <code>POST /api/transfer</code>. Because browsers attach session cookies automatically, clicking the decoy button executes an unauthorized transfer — unless the server validates a secret <strong>Anti-CSRF Token</strong>.</p>
+            </div>
 
-  <footer>
-    Made by D7M0S — For educational purposes only.
-  </footer>
+            <div class="lab-panel">
+                <h3>Simulated Bank Balance: <span id="bank-balance" style="color:var(--accent);">$5,000</span></h3>
+                <div class="terminal-text">&lt;form action="https://mybank.example/transfer" method="POST"&gt;
+  &lt;input type="hidden" name="to" value="attacker@evil.com"&gt;
+  &lt;input type="hidden" name="amount" value="1000"&gt;
+&lt;/form&gt;</div>
+                <button type="button" class="btn" id="csrf-trigger-btn">🎁 Click Here to Claim Free Gift Card!</button>
+                <div id="csrf-result" class="result-box"></div>
+            </div>
+
+            <div class="code-diff">
+                <div class="code-pane vuln">
+                    <div class="code-pane-head">❌ Vulnerable Endpoint</div>
+                    <pre>// Relies solely on session cookie
+app.post('/transfer', (req, res) => {
+  transferFunds(req.session.user, req.body.to, req.body.amount);
+});</pre>
+                </div>
+                <div class="code-pane safe">
+                    <div class="code-pane-head">✅ Patched with CSRF Token + SameSite</div>
+                    <pre>// Verify unpredictable token &amp; SameSite=Strict cookie
+if (req.body.csrfToken !== req.session.csrfToken) {
+  return res.status(403).send('Invalid CSRF Token');
+}</pre>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>Security Playground v2 — For educational purposes only.</footer>
+
+    <script src="matrix.js"></script>
+    <script src="script.js"></script>
+    <script>
+        let patchedMode = false;
+        let balance = 5000;
+        const balEl = document.getElementById('bank-balance');
+        const resEl = document.getElementById('csrf-result');
+
+        document.getElementById('mode-vuln').onclick = () => {
+            patchedMode = false;
+            document.getElementById('mode-vuln').className = 'mode-btn active-vuln';
+            document.getElementById('mode-safe').className = 'mode-btn';
+        };
+        document.getElementById('mode-safe').onclick = () => {
+            patchedMode = true;
+            document.getElementById('mode-safe').className = 'mode-btn active-safe';
+            document.getElementById('mode-vuln').className = 'mode-btn';
+        };
+
+        document.getElementById('csrf-trigger-btn').addEventListener('click', () => {
+            if (patchedMode) {
+                resEl.innerHTML = `<div class="info-message">🛡️ <strong>403 Forbidden — CSRF Blocked!</strong> The forged request was missing the valid secret <code>X-CSRF-Token</code> header. Your $5,000 balance is safe.</div>`;
+                return;
+            }
+            balance = Math.max(0, balance - 1000);
+            balEl.textContent = `$${balance.toLocaleString()}`;
+            const lab = SecPlay.markSolved('csrf');
+            resEl.innerHTML = `
+                <div class="success-message">
+                    💥 <strong>CSRF Executed!</strong> $1,000 was silently transferred to <code>attacker@evil.com</code> using your browser's active session cookie!
+                    ${SecPlay.flagBannerHTML(lab)}
+                </div>`;
+        });
+    </script>
 </body>
 
 </html>
