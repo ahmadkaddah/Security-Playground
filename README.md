@@ -7,13 +7,15 @@
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat&logo=javascript&logoColor=black)
 ![OWASP](https://img.shields.io/badge/OWASP_Top_10-13_Labs-00ff88?style=flat)
 
+[![Live Demo](https://img.shields.io/badge/▶_Live_Demo-Open-2ea44f?style=for-the-badge)](https://ahmadkaddah.github.io/Security-Playground/)
+
 <img src="assets/banner.svg" alt="Security Playground banner" width="800">
 
 </div>
 
 ---
 
-An interactive, local **OWASP Top 10 & Web Security CTF Playground** with 13 hands-on vulnerability labs, **Vulnerable vs Patched** code comparisons, live attack visualizers, progressive hints, and a built-in CTF score/rank tracker.
+An interactive, local **OWASP Top 10 & Web Security CTF Playground** with 13 hands-on vulnerability labs, **Vulnerable vs Patched** comparisons in key labs, live attack visualizers, progressive hints, and a built-in CTF score/rank tracker.
 
 منصة تعليمية تفاعلية تضم 13 مختبراً عملياً لأشهر ثغرات أمن الويب وفق OWASP Top 10 مع مقارنة مباشرة بين الكود المصاب والكود الآمن ونظام تقدم ورتب CTF.
 
@@ -37,10 +39,32 @@ An interactive, local **OWASP Top 10 & Web Security CTF Playground** with 13 han
 
 > ⚠️ **Educational Use Only**: Never test security exploits on systems you do not own or lack explicit written authorization for.
 
+## ✨ Features | المميزات
+
+- **13 hands-on labs** with flags, XP, difficulty and OWASP mapping, plus search and category/difficulty filters.
+- **CTF progress & rank tracker**: solved count, score and rank saved locally, with reset.
+- **Progressive hints** in the labs, and **Vulnerable vs Patched** comparisons in key labs (XSS, SQLi, Clickjacking, CSRF, IDOR, JWT, Path Traversal).
+- **Live visualizers** such as the SQL query visualizer and the Clickjacking X-Ray opacity slider.
+
+### المميزات بالعربي
+
+- **13 مختبراً عملياً** مع أعلام ونقاط XP ومستوى صعوبة وربط OWASP، إضافة إلى بحث وفلاتر حسب الفئة والصعوبة.
+- **متتبع تقدم ورتب CTF**: عدد المختبرات المحلولة والنقاط والرتبة تُحفظ محلياً، مع إمكانية إعادة التعيين.
+- **تلميحات متدرجة** في المختبرات، ومقارنات **الكود المصاب مقابل الكود الآمن** في مختبرات أساسية (XSS وSQLi وClickjacking وCSRF وIDOR وJWT وPath Traversal).
+- **أدوات عرض حية** مثل عارض استعلام SQL المنفذ ومنزلق شفافية X-Ray في مختبر Clickjacking.
+
+> ⚠️ للاستخدام التعليمي فقط. لا تختبر أي تقنية أمنية إلا على أنظمة بتملكها أو عندك إذن صريح لاختبارها.
+
+## 📄 License | الترخيص
+
+MIT — see [LICENSE](LICENSE).
+
+رخصة MIT — شوف ملف [LICENSE](LICENSE).
+
 ---
 
 <div align="center">
 
-Made with care ✨
+Made by [Ahmad Kaddah](https://github.com/ahmadkaddah) ✨
 
 </div>
